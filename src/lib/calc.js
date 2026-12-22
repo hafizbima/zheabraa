@@ -20,6 +20,12 @@ export function isGoalWithdraw(tx) {
   )
 }
 
+// Only previously set-aside cash returns to the wallet. Releasing a virtual
+// pocket budget does not create money. Old rows have no recorded split.
+export function withdrawalWalletCredit(tx) {
+  return typeof tx.fromSavedAmount === 'number' ? tx.fromSavedAmount : (tx.amount || 0)
+}
+
 export function isSavingCategory(c) {
   return Boolean(c && (c.goalAmount > 0 || c.savedAmount > 0 || c.pocketType === 'saving'))
 }
@@ -60,8 +66,7 @@ export function freeMoneySpent(transactions) {
   let refund = 0
   for (const t of transactions) {
     if (isGoalWithdraw(t)) {
-      const refundAmt = typeof t.fromSavedAmount === 'number' ? t.fromSavedAmount : (t.amount || 0)
-      refund += refundAmt
+      refund += withdrawalWalletCredit(t)
       continue
     }
     if (t.categoryId != null && !isGoalDeposit(t)) continue
@@ -175,7 +180,8 @@ export function walletBalance(wallet, allTransactions) {
       continue
     }
     if (tx.walletId !== wallet.id) continue
-    if (tx.type === 'refund' || tx.type === 'income' || isGoalWithdraw(tx)) inflow += tx.amount || 0
+    if (isGoalWithdraw(tx)) inflow += withdrawalWalletCredit(tx)
+    else if (tx.type === 'refund' || tx.type === 'income') inflow += tx.amount || 0
     else outflow += tx.amount || 0
   }
   return (wallet.openingBalance || 0) + inflow - outflow
@@ -196,7 +202,8 @@ export function singleWalletBalance(wallet, months) {
     }
     const wid = tx.walletId ?? wallet.id
     if (wid !== wallet.id) continue
-    if (tx.type === 'refund' || tx.type === 'income' || isGoalWithdraw(tx)) inflow += tx.amount || 0
+    if (isGoalWithdraw(tx)) inflow += withdrawalWalletCredit(tx)
+    else if (tx.type === 'refund' || tx.type === 'income') inflow += tx.amount || 0
     else outflow += tx.amount || 0
   }
   return (wallet.openingBalance || 0) + inflow - outflow

@@ -22,6 +22,10 @@ function isGoalWithdraw(tx) {
   )
 }
 
+function withdrawalWalletCredit(tx) {
+  return typeof tx.fromSavedAmount === 'number' ? tx.fromSavedAmount : (tx.amount || 0)
+}
+
 function categoryUsed(categoryId, transactions) {
   let expense = 0
   let refund = 0
@@ -58,8 +62,7 @@ function freeMoneySpent(transactions) {
   let refund = 0
   for (const t of transactions) {
     if (isGoalWithdraw(t)) {
-      const refundAmt = typeof t.fromSavedAmount === 'number' ? t.fromSavedAmount : (t.amount || 0)
-      refund += refundAmt
+      refund += withdrawalWalletCredit(t)
       continue
     }
     if (t.categoryId != null && !isGoalDeposit(t)) continue
@@ -177,7 +180,8 @@ function walletBalance(wallet, allTransactions) {
       continue
     }
     if (tx.walletId !== wallet.id) continue
-    if (tx.type === 'refund' || tx.type === 'income' || isGoalWithdraw(tx)) inflow += tx.amount || 0
+    if (isGoalWithdraw(tx)) inflow += withdrawalWalletCredit(tx)
+    else if (tx.type === 'refund' || tx.type === 'income') inflow += tx.amount || 0
     else outflow += tx.amount || 0
   }
   return (wallet.openingBalance || 0) + inflow - outflow
@@ -198,7 +202,8 @@ function singleWalletBalance(wallet, months) {
     }
     const wid = tx.walletId ?? wallet.id
     if (wid !== wallet.id) continue
-    if (tx.type === 'refund' || tx.type === 'income' || isGoalWithdraw(tx)) inflow += tx.amount || 0
+    if (isGoalWithdraw(tx)) inflow += withdrawalWalletCredit(tx)
+    else if (tx.type === 'refund' || tx.type === 'income') inflow += tx.amount || 0
     else outflow += tx.amount || 0
   }
   return (wallet.openingBalance || 0) + inflow - outflow

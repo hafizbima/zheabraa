@@ -20,9 +20,9 @@ class Size{constructor(w,h){assert.ok(w>=0&&h>=0)}}
 const Font={boldSystemFont:n=>n,semiboldSystemFont:n=>n,systemFont:n=>n}
 const mocks={ListWidget:View,Color,Size,Font}
 const names=Object.keys(mocks), vals=Object.values(mocks)
-const lib=await new AsyncFunction(...names,body+'\nreturn {summary,render,statusWidget,mockSummary,FAMILIES,localMonth,rupiah,compact};')(...vals)
+const lib=await new AsyncFunction(...names,body+'\nreturn {summary,render,statusWidget,mockSummary,FAMILIES,localMonth,rupiah,compact,walletBalance,singleWalletBalance};')(...vals)
 const calcPath=process.argv[2]
-const calc=calcPath?await import(pathToFileURL(path.resolve(calcPath)).href):await new AsyncFunction(body+'\nreturn {freeLeft,monthLeftTotal,totalInflow,totalAllocated,safeDailySpend,categoryLeft,goalSaved};')()
+const calc=calcPath?await import(pathToFileURL(path.resolve(calcPath)).href):await new AsyncFunction(body+'\nreturn {freeLeft,monthLeftTotal,totalInflow,totalAllocated,safeDailySpend,categoryLeft,goalSaved,walletBalance,singleWalletBalance};')()
 const date=new Date(2026,11,21),monthId='2026-12'
 const month={
  id:monthId, carryOver:500000,
@@ -61,6 +61,18 @@ assert.equal(result.spent,1080000)
 assert.equal(result.daily.plannedBills,220000)
 assert.equal(result.free,1610000)
 assert.equal(result.total,3260000)
+const wallet={id:'w1',openingBalance:0}
+const transactions=[
+ {type:'income',amount:100000,walletId:'w1'},
+ {type:'expense',amount:3000,walletId:'w1'},
+ {type:'expense',amount:4000,walletId:'w1',categoryId:'goal',goalType:'deposit'},
+ {type:'expense',amount:7000,walletId:'w1',categoryId:'goal',goalType:'withdraw',fromSavedAmount:4000}
+]
+const months={[monthId]:{transactions}}
+assert.equal(lib.walletBalance(wallet,transactions),97000)
+assert.equal(lib.walletBalance(wallet,transactions),calc.walletBalance(wallet,transactions))
+assert.equal(lib.singleWalletBalance(wallet,months),97000)
+assert.equal(lib.singleWalletBalance(wallet,months),calc.singleWalletBalance(wallet,months))
 assert.equal(lib.summary({month:null,templates:[]},monthId,date),null)
 assert.throws(()=>lib.summary({month:{...month,id:'2025-12'},templates},monthId,date))
 assert.throws(()=>lib.summary({month:{...month,carryOver:'NaN'},templates},monthId,date))

@@ -12,6 +12,8 @@ import {
   walletBalance,
   singleWalletBalance,
   allTransactions,
+  isGoalWithdraw,
+  withdrawalWalletCredit,
 } from '../lib/calc.js'
 import DonutChart from './DonutChart.jsx'
 import EmptyState from './EmptyState.jsx'
@@ -81,13 +83,15 @@ export default function Stats() {
           }
           continue
         }
-        if (t.type === 'income') continue // income bukan belanja
-        if (t.type === 'refund') net -= t.amount || 0
-        else net += t.amount || 0
+        if (t.type !== 'income') {
+          if (t.type === 'refund') net -= t.amount || 0
+          else net += t.amount || 0
+        }
         const wid = t.walletId ?? (isSingle ? primaryId : null)
         if (wid) {
           walMap[wid] ||= { in: 0, out: 0 }
-          if (t.type === 'refund' || t.type === 'income') walMap[wid].in += t.amount || 0
+          if (isGoalWithdraw(t)) walMap[wid].in += withdrawalWalletCredit(t)
+          else if (t.type === 'refund' || t.type === 'income') walMap[wid].in += t.amount || 0
           else walMap[wid].out += t.amount || 0
         }
       }

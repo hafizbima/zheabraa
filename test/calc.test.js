@@ -532,6 +532,30 @@ describe('calc', () => {
     expect(singleWalletBalance(wallet, months)).toBe(700000)
   })
 
+  it('credits only the cash portion of a mixed savings withdrawal, including the production regression', () => {
+    const wallet = { id: 'w1', openingBalance: 0 }
+    const transactions = [
+      { walletId: 'w1', type: 'income', amount: 100000 },
+      { walletId: 'w1', type: 'expense', amount: 3000 },
+      { walletId: 'w1', type: 'expense', amount: 4000, goalType: 'deposit' },
+      { walletId: 'w1', type: 'expense', amount: 7000, goalType: 'withdraw', fromSavedAmount: 4000 },
+    ]
+    const months = { '2026-12': { transactions } }
+    expect(walletBalance(wallet, transactions)).toBe(97000)
+    expect(singleWalletBalance(wallet, months)).toBe(97000)
+    expect(freeMoneySpent(transactions.slice(2))).toBe(0)
+  })
+
+  it('does not credit a budget-only withdrawal and preserves legacy fallback', () => {
+    const wallet = { id: 'w1', openingBalance: 100000 }
+    const transactions = [
+      { walletId: 'w1', type: 'expense', amount: 7000, goalType: 'withdraw', fromSavedAmount: 0 },
+      { walletId: 'w1', type: 'expense', amount: 2000, goalType: 'withdraw' },
+    ]
+    expect(walletBalance(wallet, transactions)).toBe(102000)
+    expect(singleWalletBalance(wallet, { '2026-12': { transactions } })).toBe(102000)
+  })
+
   it('savingsSummary tetap menyertakan pocket yang sudah ada (goalAmount 0) ketika sudah memiliki savedAmount > 0', () => {
     const months = {
       '2026-11': {

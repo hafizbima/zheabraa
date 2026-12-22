@@ -34,7 +34,9 @@ export default function SaveGoalModal({ cat, mode = 'nabung', available = 0, onS
 
   const selectedWallet = wallets.find((w) => w.id === walletId) || wallets[0] || null
   const selectedBal = selectedWallet ? getWalletBal(selectedWallet) : 0
-  const projectedBal = isUse ? selectedBal + amt : selectedBal - amt
+  const walletCredit = isUse ? Math.min(Math.max(0, activeCat.savedAmount || 0), amt) : 0
+  const releasedBudget = isUse ? amt - walletCredit : 0
+  const projectedBal = isUse ? selectedBal + walletCredit : selectedBal - amt
 
   // Saldo tabungan saat ini dan target nominal
   const currentProgress = goalSaved(activeCat, txs)
@@ -213,7 +215,7 @@ export default function SaveGoalModal({ cat, mode = 'nabung', available = 0, onS
             ) : (
               wallets.map((w) => {
                 const bal = getWalletBal(w)
-                const projected = isUse ? bal + amt : bal - amt
+                const projected = isUse ? bal + walletCredit : bal - amt
                 const label =
                   amt > 0
                     ? `${w.name} (${formatRupiah(bal)} → ${formatRupiah(projected)})`
@@ -256,6 +258,11 @@ export default function SaveGoalModal({ cat, mode = 'nabung', available = 0, onS
               {amt > 0 && !isUse && projectedBal < 0 && (
                 <p className="mt-1 text-[11px] font-medium text-rose-500">
                   Saldo dompet tidak mencukupi untuk setoran ini.
+                </p>
+              )}
+              {isUse && releasedBudget > 0 && (
+                <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                  {formatRupiah(walletCredit)} kembali ke dompet; {formatRupiah(releasedBudget)} dilepas dari budget yang sudah berada di rekening.
                 </p>
               )}
             </div>
