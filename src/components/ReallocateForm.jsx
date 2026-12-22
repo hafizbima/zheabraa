@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import Modal from './Modal.jsx'
 import { useStore } from '../store/StoreContext.jsx'
 import { formatRupiah, toInt, formatNumberInput } from '../lib/money.js'
@@ -15,6 +15,7 @@ export default function ReallocateForm({ onClose }) {
   const [amount, setAmount] = useState('')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const submittingRef = useRef(false)
 
   const fromCat = cats.find((c) => c.id === fromId)
   const toCat = cats.find((c) => c.id === toId)
@@ -26,16 +27,20 @@ export default function ReallocateForm({ onClose }) {
 
   const submit = async (e) => {
     e?.preventDefault?.()
-    if (saving) return
+    if (submittingRef.current || saving) return
     if (amt <= 0) return setError('Nominal harus lebih dari 0')
     if (!fromId) return setError('Pilih pocket sumber')
     if (!toId) return setError('Pilih pocket tujuan')
     if (fromId === toId) return setError('Pocket sumber dan tujuan tidak boleh sama')
 
     if (amt > fromLeft) return setError('Budget sumber tidak mencukupi')
+    submittingRef.current = true
     setSaving(true)
     try { if (await reallocateBudget(currentMonthId, fromId, toId, amt)) onClose() }
-    finally { setSaving(false) }
+    finally {
+      submittingRef.current = false
+      setSaving(false)
+    }
   }
 
   const targetCats = cats.filter((c) => c.id !== fromId)
@@ -47,7 +52,7 @@ export default function ReallocateForm({ onClose }) {
       footer={
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onClose} className={btn.neutral}>Batal</button>
-          <button type="submit" form="realloc-form" onClick={submit} disabled={saving} className={btn.primary}>Pindahkan</button>
+          <button type="submit" form="realloc-form" disabled={saving} className={btn.primary}>Pindahkan</button>
         </div>
       }
     >

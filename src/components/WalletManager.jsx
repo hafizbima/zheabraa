@@ -25,7 +25,6 @@ export default function WalletManager({ onClose }) {
   const [color, setColor] = useState(WALLET_COLORS[0])
   const [drafts, setDrafts] = useState({})
   const [orderIds, setOrderIds] = useState(null)
-  const [savedOrderIds, setSavedOrderIds] = useState(null)
   const [dragId, setDragId] = useState(null)
   const [overId, setOverId] = useState(null)
   // Save lifecycle state: 'idle' | 'saving' | 'saved_flash'
@@ -50,7 +49,12 @@ export default function WalletManager({ onClose }) {
     setDrafts((prev) => {
       const next = {}
       for (const w of wallets) {
-        next[w.id] = prev[w.id] || { id: w.id, name: w.name, color: w.color, openingBalance: w.openingBalance ? formatNumberInput(w.openingBalance) : '' }
+        next[w.id] = prev[w.id] || {
+          id: w.id,
+          name: w.name,
+          color: w.color,
+          openingBalance: w.openingBalance ? formatNumberInput(w.openingBalance, { allowNegative: true }) : '',
+        }
       }
       return next
     })
@@ -78,8 +82,8 @@ export default function WalletManager({ onClose }) {
       const d = drafts[w.id]
       if (d && (d.name !== w.name || d.color !== w.color || toInt(d.openingBalance) !== w.openingBalance)) n += 1
     }
-    return n + (orderIds && savedOrderIds && orderIds.join() !== savedOrderIds.join() ? 1 : 0)
-  }, [wallets, drafts, orderIds, savedOrderIds])
+    return n + (orderDirty ? 1 : 0)
+  }, [wallets, drafts, orderDirty])
 
   const updateDraft = (id, patch) => {
     setDrafts((prev) => ({ ...prev, [id]: { ...prev[id], ...patch } }))
@@ -109,25 +113,30 @@ export default function WalletManager({ onClose }) {
 
   const saveAll = async () => {
     setSaveStatus('saving')
+    let completed = false
     try {
       for (const w of wallets) {
         const d = drafts[w.id]
         if (d && (d.name !== w.name || d.color !== w.color || toInt(d.openingBalance) !== w.openingBalance)) {
-          if (!await updateWallet(w.id, { name: d.name, color: d.color, openingBalance: toInt(d.openingBalance) })) { setSaveStatus('idle'); return }
+          if (!await updateWallet(w.id, { name: d.name, color: d.color, openingBalance: toInt(d.openingBalance) })) {
+            return
+          }
         }
       }
       if (orderDirty) {
         for (const w of wallets) {
           const newIdx = orderIds.indexOf(w.id)
           if (newIdx !== baseOrder.indexOf(w.id)) {
-            if (!await updateWallet(w.id, { order: newIdx })) { setSaveStatus('idle'); return }
+            if (!await updateWallet(w.id, { order: newIdx })) {
+              return
+            }
           }
         }
       }
+      completed = true
       setSaveStatus('saved_flash')
-      setSavedOrderIds(orderIds)
     } finally {
-      if (saveStatus === 'saving') setSaveStatus('idle')
+      if (!completed) setSaveStatus('idle')
     }
   }
 
@@ -171,7 +180,7 @@ export default function WalletManager({ onClose }) {
           <form onSubmit={submitNew}>
             <div className="grid gap-2.5 sm:grid-cols-3">
               <input className={input} placeholder="Nama (mis. GoPay)" value={name} onChange={(e) => setName(e.target.value)} required />
-              <input className={`${input} tabular-nums`} type="text" inputMode="numeric" placeholder="Saldo awal (Rp)" value={balance} onChange={(e) => setBalance(formatNumberInput(e.target.value))} />
+              <input className={`${input} tabular-nums`} type="text" inputMode="numeric" placeholder="Saldo awal (Rp)" value={balance} onChange={(e) => setBalance(formatNumberInput(e.target.value, { allowNegative: true }))} />
               <div className="flex flex-wrap items-center gap-1.5">
                 {WALLET_COLORS.map((c) => (
                   <button key={c} type="button" onClick={() => setColor(c)} className={`h-7 w-7 rounded-full transition active:scale-95 ${color === c ? 'ring-2 ring-slate-700 ring-offset-2 dark:ring-white dark:ring-offset-slate-900 scale-105' : 'hover:scale-105'}`} style={{ backgroundColor: c }} aria-label={`Warna ${c}`} />
@@ -193,7 +202,7 @@ export default function WalletManager({ onClose }) {
           <h4 className="mb-3 font-sans text-sm font-bold text-slate-900 dark:text-white">Tambah dompet</h4>
           <div className="grid gap-2.5 sm:grid-cols-3">
             <input className={input} placeholder="Nama (mis. GoPay)" value={name} onChange={(e) => setName(e.target.value)} required />
-            <input className={`${input} tabular-nums`} type="text" inputMode="numeric" placeholder="Saldo awal (Rp)" value={balance} onChange={(e) => setBalance(formatNumberInput(e.target.value))} />
+            <input className={`${input} tabular-nums`} type="text" inputMode="numeric" placeholder="Saldo awal (Rp)" value={balance} onChange={(e) => setBalance(formatNumberInput(e.target.value, { allowNegative: true }))} />
             <div className="flex flex-wrap items-center gap-1.5">
               {WALLET_COLORS.map((c) => (
                 <button
@@ -221,11 +230,12 @@ export default function WalletManager({ onClose }) {
       <div className="mt-4 space-y-2.5">
         {list.map((w) => {
           const d = drafts[w.id] || w
+          const draftOpening = toInt(d.openingBalance)
           const bal =
             wallets.length === 1
-              ? singleWalletBalance({ ...w, openingBalance: d.openingBalance }, months)
-              : walletBalance({ ...w, openingBalance: d.openingBalance }, allTx)
-          const dirty = d.name !== w.name || d.color !== w.color || d.openingBalance !== w.openingBalance
+              ? singleWalletBalance({ ...w, openingBalance: draftOpening }, months)
+              : walletBalance({ ...w, openingBalance: draftOpening }, allTx)
+          const dirty = d.name !== w.name || d.color !== w.color || draftOpening !== w.openingBalance
           return (
             <div
               key={w.id}
@@ -268,7 +278,7 @@ export default function WalletManager({ onClose }) {
                   type="text"
                   inputMode="numeric"
                   value={d.openingBalance ?? ''}
-                  onChange={(e) => updateDraft(w.id, { openingBalance: formatNumberInput(e.target.value) })}
+                  onChange={(e) => updateDraft(w.id, { openingBalance: formatNumberInput(e.target.value, { allowNegative: true }) })}
                   aria-label="Saldo awal"
                   title="Saldo awal"
                 />
@@ -279,7 +289,7 @@ export default function WalletManager({ onClose }) {
                 <button
                   onClick={() => {
                     setSubDialog({ type: 'ADJUST', id: w.id })
-                    setAdjustInput(bal ? formatNumberInput(bal) : '')
+                    setAdjustInput(bal ? formatNumberInput(bal, { allowNegative: true }) : '')
                   }}
                   className="mt-1 text-[11px] font-medium text-teal-600 underline underline-offset-2 hover:text-teal-700 dark:text-teal-400"
                 >
@@ -336,10 +346,11 @@ export default function WalletManager({ onClose }) {
           const w = wallets.find((x) => x.id === subDialog.id)
           if (!w) return null
           const d = drafts[w.id] || w
+          const draftOpening = toInt(d.openingBalance)
           const bal =
             wallets.length === 1
-              ? singleWalletBalance({ ...w, openingBalance: d.openingBalance }, months)
-              : walletBalance({ ...w, openingBalance: d.openingBalance }, allTx)
+              ? singleWalletBalance({ ...w, openingBalance: draftOpening }, months)
+              : walletBalance({ ...w, openingBalance: draftOpening }, allTx)
           const target = toInt(adjustInput)
           const delta = target - bal
           const hasDelta = adjustInput.trim() !== '' && delta !== 0
@@ -355,9 +366,9 @@ export default function WalletManager({ onClose }) {
                   <button
                     disabled={!hasDelta}
                     onClick={async () => {
-                      const newOpening = (d.openingBalance || 0) + delta
-                      updateDraft(w.id, { openingBalance: newOpening })
-                      if (!await updateWallet(w.id, { openingBalance: toInt(newOpening) })) return
+                      const newOpening = draftOpening + delta
+                      if (!await updateWallet(w.id, { openingBalance: newOpening })) return
+                      updateDraft(w.id, { openingBalance: newOpening ? formatNumberInput(newOpening, { allowNegative: true }) : '' })
                       notify(`Saldo ${w.name} berhasil disesuaikan`)
                       setSubDialog(null)
                     }}
@@ -380,7 +391,7 @@ export default function WalletManager({ onClose }) {
                     type="text"
                     inputMode="numeric"
                     value={adjustInput}
-                    onChange={(e) => setAdjustInput(formatNumberInput(e.target.value))}
+                    onChange={(e) => setAdjustInput(formatNumberInput(e.target.value, { allowNegative: true }))}
                     placeholder="mis. 1250000"
                     autoFocus
                   />

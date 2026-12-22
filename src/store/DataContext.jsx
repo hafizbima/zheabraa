@@ -16,6 +16,11 @@ export function DataProvider({ children }) {
   const activeUid = useRef(null)
   activeUid.current = user?.uid || null
   const refreshId = useRef(0)
+  const notifyTimer = useRef(null)
+
+  useEffect(() => () => {
+    window.clearTimeout(notifyTimer.current)
+  }, [])
 
   const notify = useCallback((msg, type = null) => {
     if (!msg) {
@@ -39,8 +44,8 @@ export function DataProvider({ children }) {
       }
     }
     setNotice({ text: String(msg), type: resolvedType })
-    window.clearTimeout(notify._t)
-    notify._t = window.setTimeout(() => setNotice(null), 4000)
+    window.clearTimeout(notifyTimer.current)
+    notifyTimer.current = window.setTimeout(() => setNotice(null), 4000)
   }, [])
 
   const report = useCallback(

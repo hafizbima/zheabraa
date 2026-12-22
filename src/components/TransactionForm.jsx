@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Modal from './Modal.jsx'
 import DatePicker from './DatePicker.jsx'
 import { useStore } from '../store/StoreContext.jsx'
 import { formatRupiah, toInt, formatNumberInput } from '../lib/money.js'
 import { todayISO } from '../lib/dates.js'
-import { categoryLeft, goalSaved } from '../lib/calc.js'
+import { categoryLeft, isSavingCategory } from '../lib/calc.js'
 import { haptic } from '../lib/haptics.js'
 import { btn } from '../lib/buttons.js'
 
@@ -24,6 +24,7 @@ export default function TransactionForm({ monthId, transaction, prefill, onClose
   const [description, setDescription] = useState(transaction?.description || prefill?.description || '')
   const [error, setError] = useState('')
   const [formStatus, setFormStatus] = useState('idle') // 'idle' | 'submitting' | 'error'
+  const submittingRef = useRef(false)
   const isSingle = wallets.length === 1
   const primary = wallets[0] || null
 
@@ -43,9 +44,7 @@ export default function TransactionForm({ monthId, transaction, prefill, onClose
     ? (categorySourceMonth?.categories || []).find((c) => c.id === categoryId)
     : null
   const catSisa = selectedCat
-    ? (selectedCat.goalAmount > 0
-        ? goalSaved(selectedCat, categorySourceMonth?.transactions || []).saved
-        : categoryLeft(selectedCat, categorySourceMonth?.transactions || []))
+    ? categoryLeft(selectedCat, categorySourceMonth?.transactions || [])
     : null
   const amt = toInt(amount)
   const overPocket = selectedCat && amt > 0 && amt > catSisa
@@ -76,7 +75,7 @@ export default function TransactionForm({ monthId, transaction, prefill, onClose
 
   const submit = async (e) => {
     e?.preventDefault?.()
-    if (formStatus === 'submitting') return
+    if (submittingRef.current || formStatus === 'submitting') return
     const amt = toInt(amount)
     if (amt <= 0) return showError('Nominal harus lebih dari 0')
     if (!date) return showError('Tanggal wajib diisi')
@@ -99,22 +98,30 @@ export default function TransactionForm({ monthId, transaction, prefill, onClose
       }
     }
 
+    submittingRef.current = true
     setFormStatus('submitting')
-    const payload = {
-      date,
-      type,
-      amount: amt,
-      categoryId: isTransfer || isIncome ? null : isFree ? null : categoryId,
-      walletId: activeWalletId,
-      toWalletId: isTransfer ? toWalletId : null,
-      recurringTemplateId: transaction?.recurringTemplateId || prefill?.recurringTemplateId || null,
-      description: description.trim() || (isIncome ? 'Pemasukan' : isFree ? 'Uang Bebas' : ''),
-    }
+    try {
+      const payload = {
+        date,
+        type,
+        amount: amt,
+        categoryId: isTransfer || isIncome ? null : isFree ? null : categoryId,
+        walletId: activeWalletId,
+        toWalletId: isTransfer ? toWalletId : null,
+        recurringTemplateId: transaction?.recurringTemplateId || prefill?.recurringTemplateId || null,
+        description: description.trim() || (isIncome ? 'Pemasukan' : isFree ? 'Uang Bebas' : ''),
+      }
 
-    const ok = transaction ? await updateTransaction(monthId, transaction.id, payload) : await addTransaction(monthId, payload)
-    if (!ok) return showError('Transaksi belum tersimpan. Coba lagi.')
-    haptic.success()
-    onClose()
+      const ok = transaction ? await updateTransaction(monthId, transaction.id, payload) : await addTransaction(monthId, payload)
+      if (!ok) {
+        showError('Transaksi belum tersimpan. Coba lagi.')
+        return
+      }
+      haptic.success()
+      onClose()
+    } finally {
+      submittingRef.current = false
+    }
   }
 
   const typeButton = (key, label, active) => (
@@ -143,7 +150,6 @@ export default function TransactionForm({ monthId, transaction, prefill, onClose
           <button
             type="submit"
             form="tx-form"
-            onClick={submit}
             disabled={formStatus === 'submitting'}
             className={btn.primary}
           >
@@ -247,12 +253,10 @@ export default function TransactionForm({ monthId, transaction, prefill, onClose
             <select className={input} value={categoryId} onChange={(e) => { clearError(); setCategoryId(e.target.value) }}>
               <option value="free">Uang Bebas (tidak dari pocket)</option>
               {(categorySourceMonth?.categories || []).map((c) => {
-                const sisa = c.goalAmount > 0
-                  ? goalSaved(c, categorySourceMonth?.transactions || []).saved
-                  : categoryLeft(c, categorySourceMonth?.transactions || [])
+                const sisa = categoryLeft(c, categorySourceMonth?.transactions || [])
                 return (
                   <option key={c.id} value={c.id}>
-                    {c.name}: sisa {formatRupiah(sisa)}
+                    {c.name}: {isSavingCategory(c) ? `budget ${formatRupiah(sisa)}` : `sisa ${formatRupiah(sisa)}`}
                   </option>
                 )
               })}
@@ -263,8 +267,8 @@ export default function TransactionForm({ monthId, transaction, prefill, onClose
               </p>
             ) : selectedCat && (
               <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                {selectedCat.goalAmount > 0
-                  ? <>Pocket tabungan: uang keluar dari tabungan ini. Sisa tabungan: <strong>{formatRupiah(catSisa)}</strong>.</>
+                {isSavingCategory(selectedCat)
+                  ? <>Pocket tabungan: pengeluaran biasa hanya memakai budget bulan ini (sisa <strong>{formatRupiah(catSisa)}</strong>). Untuk memakai saldo tabungan tersimpan, gunakan menu Tabungan.</>
                   : <>Pengeluaran dipotong dari pocket ini. Sisa: <strong>{formatRupiah(catSisa)}</strong>.</>}
               </p>
             )}

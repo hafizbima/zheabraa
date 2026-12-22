@@ -39,9 +39,15 @@ export function validateBackup(data) {
       const date = new Date(t.date + 'T00:00:00Z')
       if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0,10) !== t.date) fail()
       if (t.type === 'transfer' && (!t.walletId || !t.toWalletId || t.walletId === t.toWalletId)) fail()
+      if (t.fromSavedAmount != null && (t.goalType !== 'withdraw' || !money(t.fromSavedAmount) || t.fromSavedAmount < 0 || t.fromSavedAmount > t.amount)) fail()
       if (t.fromVirtualSavedAmount != null && (t.goalType !== 'withdraw' || !money(t.fromVirtualSavedAmount) || t.fromVirtualSavedAmount < 0 || !money(t.fromSavedAmount) || t.fromSavedAmount < 0 || t.fromSavedAmount + t.fromVirtualSavedAmount > t.amount)) fail()
     }
   }
-  if ((data.templates || []).some(t => !t || !validId(t.id) || !money(t.amount) || t.amount <= 0)) fail()
+  if ((data.templates || []).some(t => {
+    if (!t || !validId(t.id) || !money(t.amount) || t.amount <= 0) return true
+    if (t.dayOfMonth !== undefined && (!Number.isInteger(t.dayOfMonth) || t.dayOfMonth < 1 || t.dayOfMonth > 31)) return true
+    if (t.type !== undefined && !['expense', 'income', 'bill', 'transfer'].includes(t.type)) return true
+    return false
+  })) fail()
   if ((data.budgetTemplates || []).some(t => !t || !validId(t.id) || !validId(t.name) || !array(t.categories))) fail()
 }

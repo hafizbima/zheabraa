@@ -1,7 +1,7 @@
 import { uid, slugify } from './id.js'
 import { goalSaved, isSavingCategory, savingsNeedsReview } from './calc.js'
 
-const key = c => c.key || c.name
+const key = c => c?.key || slugify(c?.name || '')
 
 export function rolloverCategories(month, options = null) {
   const old = month?.categories || []
@@ -18,7 +18,8 @@ export function rolloverCategories(month, options = null) {
     const previous = template ? old.find(o => key(o) === key(c)) : c
     return { ...c, id: uid(), key: c.key || slugify(c.name), order,
       budgetAmount: copyBudgets ? c.budgetAmount || 0 : 0,
-      goalAmount: c.goalAmount || 0,
+      goalAmount: c.goalAmount || previous?.goalAmount || 0,
+      goalDeadline: c.goalDeadline || previous?.goalDeadline || '',
       ...carriedSavings(previous),
       walletId: previous?.walletId || c.walletId || null,
       pocketType: previous?.pocketType || c.pocketType || null,

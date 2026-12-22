@@ -12,6 +12,8 @@ export function recurringTransactions(month, templates, wallets, months, now = n
     const sourceCat = allCats.find((c) => c.id === t.categoryId)
     const category = sourceCat && (month.categories || []).find((c) => c.id === sourceCat.id || (c.key || c.name) === (sourceCat.key || sourceCat.name))
     const type = ['income', 'transfer'].includes(t.type) ? t.type : 'expense'
-    return [{ id, date: `${month.id}-${String(day).padStart(2, '0')}`, type, amount: t.amount, categoryId: type === 'expense' ? category?.id || null : null, walletId: t.walletId || wallets[0]?.id || null, toWalletId: type === 'transfer' ? t.toWalletId : null, recurringTemplateId: t.id, description: t.description || 'Transaksi berulang', createdAt: now.getTime() }]
+    const walletId = t.walletId || wallets[0]?.id || null
+    if (type === 'transfer' && (!walletId || !t.toWalletId || walletId === t.toWalletId)) return []
+    return [{ id, date: `${month.id}-${String(day).padStart(2, '0')}`, type, amount: t.amount, categoryId: type === 'expense' ? category?.id || null : null, walletId, toWalletId: type === 'transfer' ? t.toWalletId : null, recurringTemplateId: t.id, description: t.description || 'Transaksi berulang', createdAt: now.getTime() }]
   })
 }

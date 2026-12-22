@@ -67,8 +67,8 @@ export function MonthProvider({ children }) {
 
   const startNewMonth = useCallback(async (optionsOrTemplate = null) => {
     if (!user) return
-    const cur = months[currentMonthId]
-    const nextId = addMonths(currentMonthId, 1)
+    const cur = months[activeMonthId]
+    const nextId = addMonths(activeMonthId, 1)
     const carry = cur ? carryOverAmount(cur) : 0
     const carryWalletId = cur?.carryOverWalletId || (wallets.length === 1 ? wallets[0]?.id : null)
     const carryOvers = carry ? [{ walletId: carryWalletId, amount: carry }] : []
@@ -80,7 +80,7 @@ export function MonthProvider({ children }) {
     const ok = await mutate(backend.createNextMonth(user.uid, nextId, carry, cats, carryWalletId, carryOvers), 'Gagal membuat bulan baru')
     if (ok) setCurrentMonthId(nextId)
     return ok
-  }, [user, months, currentMonthId, wallets, mutate, notify])
+  }, [user, months, activeMonthId, wallets, mutate, notify])
 
   const saveBudgetTemplate = useCallback(
     (name) => {
@@ -91,6 +91,8 @@ export function MonthProvider({ children }) {
         budgetAmount: c.budgetAmount || 0,
         goalAmount: c.goalAmount || 0,
         goalDeadline: c.goalDeadline || '',
+        pocketType: c.pocketType || null,
+        walletId: c.walletId || null,
         color: c.color,
         order,
       }))
@@ -284,7 +286,7 @@ export function MonthProvider({ children }) {
         goalAmount: data.goalAmount || 0,
         goalDeadline: data.goalDeadline || null,
         savedAmount: data.savedAmount || 0,
-        virtualSavedAmount: data.savedAmount > 0 ? null : 0,
+        virtualSavedAmount: data.virtualSavedAmount !== undefined ? data.virtualSavedAmount : (data.savedAmount > 0 ? null : 0),
         walletId: data.walletId || null,
         pocketType: data.pocketType || null,
         color: data.color,

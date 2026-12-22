@@ -16,6 +16,7 @@ import {
   withdrawalWalletCredit,
   isOrdinaryExpense,
   isOrdinaryRefund,
+  isSavingCategory,
 } from '../lib/calc.js'
 
 export default function Report() {
@@ -31,7 +32,7 @@ export default function Report() {
   const spent = txs.filter(isOrdinaryExpense).reduce((a, t) => a + (t.amount || 0), 0)
   const refunded = txs.filter(isOrdinaryRefund).reduce((a, t) => a + (t.amount || 0), 0)
   const saved = (month.categories || [])
-    .filter((c) => c.goalAmount > 0)
+    .filter(isSavingCategory)
     .reduce((a, c) => a + goalSaved(c, txs).saved, 0)
   const totalWallet = wallets.reduce(
     (a, w) => a + (wallets.length === 1 ? singleWalletBalance(w, months) : walletBalance(w, allTransactions(months))),
@@ -109,7 +110,13 @@ export default function Report() {
                     <td className="py-3 px-3 text-right tabular-nums text-slate-700 dark:text-slate-300">{formatRupiah(budget)}</td>
                     <td className="py-3 px-3 text-right tabular-nums text-slate-700 dark:text-slate-300">{formatRupiah(used)}</td>
                     <td className="py-3 px-3 text-right tabular-nums font-semibold text-teal-600 dark:text-teal-400">{formatRupiah(categoryLeft(c, txs))}</td>
-                    <td className="py-3 px-3 text-right tabular-nums text-slate-700 dark:text-slate-300">{c.goalAmount > 0 ? `${formatRupiah(gs.saved)} / ${formatRupiah(c.goalAmount)}` : '-'}</td>
+                    <td className="py-3 px-3 text-right tabular-nums text-slate-700 dark:text-slate-300">
+                      {c.goalAmount > 0
+                        ? `${formatRupiah(gs.saved)} / ${formatRupiah(c.goalAmount)}`
+                        : isSavingCategory(c)
+                          ? formatRupiah(gs.saved)
+                          : '-'}
+                    </td>
                   </tr>
                 )
               })}

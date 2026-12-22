@@ -78,6 +78,28 @@ const rolledSummary=lib.summary({month:rolled,templates:[]},monthId,date)
 assert.equal(rolledSummary.free,90000)
 assert.equal(rolledSummary.free,calc.freeLeft(rolled))
 assert.equal(rolledSummary.spent,0)
+const savingOverspend={
+  id:monthId, carryOver:0,
+  categories:[{id:'goal',name:'Tabungan',goalAmount:50000,savedAmount:10000,virtualSavedAmount:5000,budgetAmount:7000}],
+  transactions:[
+    {id:'inc',type:'income',amount:100000,categoryId:null},
+    {id:'ov',type:'expense',amount:12000,categoryId:'goal'}
+  ]
+}
+const ovSummary=lib.summary({month:savingOverspend,templates:[]},monthId,date)
+assert.equal(ovSummary.total,calc.monthLeftTotal(savingOverspend))
+assert.equal(ovSummary.total,98000)
+const savingRefund={
+  id:monthId, carryOver:0,
+  categories:[{id:'goal',name:'Tabungan',goalAmount:50000,savedAmount:10000,virtualSavedAmount:5000,budgetAmount:7000}],
+  transactions:[
+    {id:'inc',type:'income',amount:100000,categoryId:null},
+    {id:'rf',type:'refund',amount:3000,categoryId:'goal'}
+  ]
+}
+const rfSummary=lib.summary({month:savingRefund,templates:[]},monthId,date)
+assert.equal(rfSummary.total,calc.monthLeftTotal(savingRefund))
+assert.equal(rfSummary.total,113000)
 assert.equal(lib.summary({month:null,templates:[]},monthId,date),null)
 assert.throws(()=>lib.summary({month:{...month,id:'2025-12'},templates},monthId,date))
 assert.throws(()=>lib.summary({month:{...month,carryOver:'NaN'},templates},monthId,date))

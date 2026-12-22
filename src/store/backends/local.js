@@ -506,7 +506,6 @@ export async function restoreAll(uid, data) {  const migrated = migrate({
   store.transactions = migrated.transactions
   store.templates = migrated.templates
   store.budgetTemplates = migrated.budgetTemplates
-  store.budgetTemplates = migrated.budgetTemplates
   persist()
   emitAll()
 }

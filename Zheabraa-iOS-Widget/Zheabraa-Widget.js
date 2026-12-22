@@ -151,23 +151,38 @@ function isSavingCategory(c) {
   return Boolean(c && (c.goalAmount > 0 || c.savedAmount > 0 || c.pocketType === 'saving'))
 }
 
+function savingCategoryOrdinaryResidual(category, transactions) {
+  const budget = category.budgetAmount || 0
+  const used = categoryUsed(category.id, transactions)
+  const budgetSaved = Math.max(0, budget - Math.max(0, used))
+  return (budget - used) - budgetSaved
+}
+
 function monthLeftTotal(month) {
   const txs = month.transactions || []
-  const catLeft = (month.categories || [])
+  const cats = month.categories || []
+  const catLeft = cats
     .filter((c) => !isSavingCategory(c))
     .reduce((a, c) => a + categoryLeft(c, txs), 0)
-  const savings = (month.categories || []).reduce((a, c) => a + (isSavingCategory(c) ? goalSaved(c, txs).saved : 0), 0)
-  return catLeft + freeLeft(month) + savings
+  const savingResidual = cats
+    .filter((c) => isSavingCategory(c))
+    .reduce((a, c) => a + savingCategoryOrdinaryResidual(c, txs), 0)
+  const savings = cats.reduce((a, c) => a + (isSavingCategory(c) ? goalSaved(c, txs).saved : 0), 0)
+  return catLeft + savingResidual + freeLeft(month) + savings
 }
 
 // carry-over bulan berikutnya: kategori biasa (bukan tabungan) + uang bebas
-// (tabungan dibawa terpisah lewat savedAmount, jadi tidak masuk sini)
+// + selisih pengeluaran/refund biasa di atas/bawah porsi tabungan
 function carryOverAmount(month) {
   const txs = month.transactions || []
-  const catLeft = (month.categories || [])
+  const cats = month.categories || []
+  const catLeft = cats
     .filter((c) => !isSavingCategory(c))
     .reduce((a, c) => a + categoryLeft(c, txs), 0)
-  return catLeft + freeLeft(month)
+  const savingResidual = cats
+    .filter((c) => isSavingCategory(c))
+    .reduce((a, c) => a + savingCategoryOrdinaryResidual(c, txs), 0)
+  return catLeft + savingResidual + freeLeft(month)
 }
 
 function walletBalance(wallet, allTransactions) {

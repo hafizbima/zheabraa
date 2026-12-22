@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import Modal from './Modal.jsx'
 import DatePicker from './DatePicker.jsx'
 import { useStore } from '../store/StoreContext.jsx'
@@ -23,6 +23,7 @@ export default function TransferForm({ monthId, onClose }) {
   const [description, setDescription] = useState('')
   const [error, setError] = useState('')
   const [formStatus, setFormStatus] = useState('idle') // 'idle' | 'submitting' | 'error'
+  const submittingRef = useRef(false)
 
   const input =
     'w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-sans text-sm text-slate-900 shadow-tactile-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white'
@@ -52,26 +53,34 @@ export default function TransferForm({ monthId, onClose }) {
 
   const submit = async (e) => {
     e?.preventDefault?.()
-    if (formStatus === 'submitting') return
+    if (submittingRef.current || formStatus === 'submitting') return
     if (amt <= 0) return showError('Nominal harus lebih dari 0')
     if (!date) return showError('Tanggal wajib diisi')
     if (!fromId) return showError('Pilih dompet asal')
     if (!toId) return showError('Pilih dompet tujuan')
     if (fromId === toId) return showError('Dompet asal dan tujuan tidak boleh sama')
 
+    submittingRef.current = true
     setFormStatus('submitting')
-    const ok = await addTransaction(monthId, {
-      date,
-      type: 'transfer',
-      amount: amt,
-      categoryId: null,
-      walletId: fromId,
-      toWalletId: toId,
-      description: description.trim() || 'Transfer Antar Dompet',
-    })
-    if (!ok) return showError('Transfer belum tersimpan. Coba lagi.')
-    haptic.success()
-    onClose()
+    try {
+      const ok = await addTransaction(monthId, {
+        date,
+        type: 'transfer',
+        amount: amt,
+        categoryId: null,
+        walletId: fromId,
+        toWalletId: toId,
+        description: description.trim() || 'Transfer Antar Dompet',
+      })
+      if (!ok) {
+        showError('Transfer belum tersimpan. Coba lagi.')
+        return
+      }
+      haptic.success()
+      onClose()
+    } finally {
+      submittingRef.current = false
+    }
   }
 
   return (
@@ -86,7 +95,6 @@ export default function TransferForm({ monthId, onClose }) {
           <button
             type="submit"
             form="transfer-form"
-            onClick={submit}
             disabled={formStatus === 'submitting' || wallets.length < 2}
             className={btn.primary}
           >

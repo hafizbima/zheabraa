@@ -56,22 +56,22 @@ export default function TransactionList({ onEditTx }) {
   const txs = month.transactions || []
   const categories = month.categories || []
 
-  const catName = (t) =>
+  const catName = (t, monthCats = categories) =>
     t.type === 'transfer'
       ? 'Transfer Dompet'
       : t.type === 'income'
         ? 'Pemasukan'
         : t.categoryId == null
           ? 'Uang Bebas'
-          : categories.find((c) => c.id === t.categoryId)?.name || '-'
-  const catColor = (t) =>
+          : monthCats.find((c) => c.id === t.categoryId)?.name || '-'
+  const catColor = (t, monthCats = categories) =>
     t.type === 'transfer'
       ? '#0ea5e9'
       : t.type === 'income'
         ? '#55db9c'
         : t.categoryId == null
           ? '#64748b'
-          : categories.find((c) => c.id === t.categoryId)?.color || '#64748b'
+          : monthCats.find((c) => c.id === t.categoryId)?.color || '#64748b'
   const walletName = (id) => (id ? wallets.find((w) => w.id === id)?.name || '-' : null)
 
   const hasFilter =
@@ -133,6 +133,10 @@ export default function TransactionList({ onEditTx }) {
           skipped += 1
           continue
         }
+        if (row.type === 'transfer' && (!wallet || !toWallet || wallet.id === toWallet.id)) {
+          failed += 1
+          continue
+        }
         seen.add(key)
         const ok = await addTransaction(currentMonthId, {
           date: row.date,
@@ -177,7 +181,7 @@ export default function TransactionList({ onEditTx }) {
         } else if (filterCategory === 'income') {
           if (t.type !== 'income') return false
         } else if (filterCategory === 'tabungan') {
-          if (t.type !== 'expense' || !(t.description || '').startsWith('Menabung ke ')) return false
+          if (!isGoalDeposit(t) && !isGoalWithdraw(t)) return false
         } else if (filterCategory !== 'all' && t.categoryId !== filterCategory) {
           return false
         }
@@ -385,11 +389,12 @@ export default function TransactionList({ onEditTx }) {
               {globalResults.map(({ mId, tx }) => {
                 const isTransfer = tx.type === 'transfer'
                 const isInflow = tx.type === 'refund' || tx.type === 'income' || isGoalWithdraw(tx)
+                const monthCats = months[mId]?.categories || []
                 return (
                   <div key={tx.id} className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 shadow-tactile-sm dark:border-slate-800/80 dark:bg-slate-800/40">
-                    <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: catColor(tx) }} />
+                    <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: catColor(tx, monthCats) }} />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-sans text-sm font-semibold text-slate-900 dark:text-white">{catName(tx)}</p>
+                      <p className="truncate font-sans text-sm font-semibold text-slate-900 dark:text-white">{catName(tx, monthCats)}</p>
                       <p className="truncate text-xs text-slate-500 dark:text-slate-400">
                         {formatDate(tx.date)} ({labelOf(mId)})
                         {isTransfer

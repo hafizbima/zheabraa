@@ -28,6 +28,7 @@ export default function RecurringManager({ onClose }) {
   const [saving, setSaving] = useState(false)
   const [justSaved, setJustSaved] = useState(false)
   const [showDiscardConfirm, setShowDiscardConfirm] = useState(false)
+  const [formError, setFormError] = useState('')
 
   const handleClose = () => {
     if (dirtyCount > 0) setShowDiscardConfirm(true)
@@ -73,8 +74,13 @@ export default function RecurringManager({ onClose }) {
       for (const t of templates) {
         const d = drafts[t.id]
         if (isDirty(t, d)) {
+          const clampedDay = Math.min(28, Math.max(1, toInt(d.dayOfMonth) || 1))
+          if (d.type === 'transfer' && (!d.walletId || !d.toWalletId || d.walletId === d.toWalletId)) {
+            setFormError('Template transfer memerlukan dompet asal dan tujuan yang berbeda.')
+            return
+          }
           if (!await updateTemplate(t.id, {
-            dayOfMonth: d.dayOfMonth,
+            dayOfMonth: clampedDay,
             type: d.type,
             amount: toInt(d.amount),
             categoryId: d.categoryId,
@@ -86,6 +92,7 @@ export default function RecurringManager({ onClose }) {
           })) return
         }
       }
+      setFormError('')
       setJustSaved(true)
     } finally {
       setSaving(false)
@@ -96,14 +103,23 @@ export default function RecurringManager({ onClose }) {
     e.preventDefault()
     const amt = toInt(amount)
     if (amt <= 0) return
+    const clampedDay = Math.min(28, Math.max(1, toInt(day) || 1))
+    const resolvedWalletId = walletId || wallets[0]?.id || null
+    if (type === 'transfer') {
+      if (!resolvedWalletId || !toWalletId || resolvedWalletId === toWalletId) {
+        setFormError('Template transfer memerlukan dompet asal dan tujuan yang berbeda.')
+        return
+      }
+    }
+    setFormError('')
     const isOut = type === 'expense' || type === 'bill'
     addTemplate({
-      dayOfMonth: toInt(day) || 1,
+      dayOfMonth: clampedDay,
       type,
       amount: amt,
       categoryId: isOut ? (categoryId === 'free' ? null : categoryId) : null,
-      walletId: walletId || wallets[0]?.id || null,
-      toWalletId: type === 'transfer' ? toWalletId || null : null,
+      walletId: resolvedWalletId,
+      toWalletId: type === 'transfer' ? toWalletId : null,
       description: description.trim(),
       active: true,
     })
@@ -207,6 +223,11 @@ export default function RecurringManager({ onClose }) {
               Pemasukan otomatis ditambahkan ke daftar Pemasukan di Dashboard tiap bulan ke dompet yang dipilih.
             </p>
           </div>
+        )}
+        {formError && (
+          <p className="mt-2.5 rounded-xl border border-rose-500/30 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-600 dark:bg-rose-950/40 dark:text-rose-400">
+            {formError}
+          </p>
         )}
         <div className="mt-3.5 flex justify-end">
           <button type="submit" disabled={toInt(amount) <= 0} className={btn.primary}>

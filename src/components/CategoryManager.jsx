@@ -5,7 +5,7 @@ import DatePicker from './DatePicker.jsx'
 import { useStore } from '../store/StoreContext.jsx'
 import { CATEGORY_COLORS } from '../lib/palette.js'
 import { formatRupiah, toInt, formatNumberInput } from '../lib/money.js'
-import { categoryStatus } from '../lib/calc.js'
+import { categoryStatus, goalSaved } from '../lib/calc.js'
 import { btn } from '../lib/buttons.js'
 import EmptyState from './EmptyState.jsx'
 
@@ -35,7 +35,6 @@ export default function CategoryManager({ onClose }) {
   const [color, setColor] = useState(CATEGORY_COLORS[0])
   const [drafts, setDrafts] = useState({})
   const [orderIds, setOrderIds] = useState(null)
-  const [savedOrderIds, setSavedOrderIds] = useState(null)
   const [dragId, setDragId] = useState(null)
   const [overId, setOverId] = useState(null)
   // Save lifecycle: 'idle' | 'saving' | 'saved_flash'
@@ -98,8 +97,8 @@ export default function CategoryManager({ onClose }) {
       )
         n += 1
     }
-    return n + (orderIds && savedOrderIds && orderIds.join() !== savedOrderIds.join() ? 1 : 0)
-  }, [cats, drafts, orderIds, savedOrderIds])
+    return n + (orderDirty ? 1 : 0)
+  }, [cats, drafts, orderDirty])
 
   const updateDraft = (id, patch) => {
     setDrafts((prev) => ({ ...prev, [id]: { ...prev[id], ...patch } }))
@@ -129,6 +128,7 @@ export default function CategoryManager({ onClose }) {
 
   const saveAll = async () => {
     setSaveStatus('saving')
+    let completed = false
     try {
       for (const cat of cats) {
         const d = drafts[cat.id]
@@ -142,21 +142,25 @@ export default function CategoryManager({ onClose }) {
           if ((d.goalDeadline || '') !== (cat.goalDeadline || '') || cat.goalDeadline) {
             patch.goalDeadline = d.goalDeadline || null
           }
-          if (!await updateCategory(currentMonthId, cat.id, patch)) { setSaveStatus('idle'); return }
+          if (!await updateCategory(currentMonthId, cat.id, patch)) {
+            return
+          }
         }
       }
       if (orderDirty) {
         for (const cat of cats) {
           const newIdx = orderIds.indexOf(cat.id)
           if (newIdx !== baseOrder.indexOf(cat.id)) {
-            if (!await updateCategory(currentMonthId, cat.id, { order: newIdx })) { setSaveStatus('idle'); return }
+            if (!await updateCategory(currentMonthId, cat.id, { order: newIdx })) {
+              return
+            }
           }
         }
       }
+      completed = true
       setSaveStatus('saved_flash')
-      setSavedOrderIds(orderIds)
     } finally {
-      if (saveStatus === 'saving') setSaveStatus('idle')
+      if (!completed) setSaveStatus('idle')
     }
   }
 
@@ -315,7 +319,7 @@ export default function CategoryManager({ onClose }) {
               </div>
               <div className="w-28 shrink-0 text-right">
                 <p className="mb-1 text-xs text-slate-500 dark:text-slate-400">terkumpul</p>
-                <p className="text-sm font-medium tabular-nums text-indigo-600 dark:text-indigo-300">{formatRupiah(d.savedAmount || 0)}</p>
+                <p className="text-sm font-medium tabular-nums text-indigo-600 dark:text-indigo-300">{formatRupiah(goalSaved(cat, txs).saved)}</p>
               </div>
               <div className="w-24 shrink-0 text-right">
                 <p className="mb-1 text-xs text-slate-500 dark:text-slate-400">terpakai</p>

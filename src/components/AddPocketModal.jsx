@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import Modal from './Modal.jsx'
 import DatePicker from './DatePicker.jsx'
 import { CATEGORY_COLORS } from '../lib/palette.js'
@@ -47,6 +47,7 @@ export default function AddPocketModal({ onClose, onAdd, initialType = 'expense'
   const [deadline, setDeadline] = useState(() => initialExisting?.goalDeadline || '')
   const [color, setColor] = useState(() => initialExisting?.color || CATEGORY_COLORS[0])
   const [submitting, setSubmitting] = useState(false)
+  const submittingRef = useRef(false)
 
   const inputClass =
     'w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-tactile-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white'
@@ -65,7 +66,8 @@ export default function AddPocketModal({ onClose, onAdd, initialType = 'expense'
 
   const handleSubmit = async (e) => {
     e?.preventDefault?.()
-    if (!name.trim() || submitting) return
+    if (!name.trim() || submittingRef.current || submitting) return
+    submittingRef.current = true
     setSubmitting(true)
     try {
       const ok = await onAdd({
@@ -81,6 +83,7 @@ export default function AddPocketModal({ onClose, onAdd, initialType = 'expense'
       haptic.success()
       onClose()
     } finally {
+      submittingRef.current = false
       setSubmitting(false)
     }
   }
@@ -97,7 +100,6 @@ export default function AddPocketModal({ onClose, onAdd, initialType = 'expense'
           <button
             type="submit"
             form="add-pocket-form"
-            onClick={handleSubmit}
             disabled={!name.trim() || submitting}
             className={btn.primary}
           >

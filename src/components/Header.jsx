@@ -19,7 +19,8 @@ export default function Header({ view, onViewChange, onOpenWallets, onOpenInstal
   const [confirmNew, setConfirmNew] = useState(false)
   const [resetState, sendReset] = useMachine(dangerResetMachine)
   const [confirmInput, setConfirmInput] = useState('')
-  const busy = resetState.status === RESET_STAGES.WIPING
+  const [restoring, setRestoring] = useState(false)
+  const busy = resetState.status === RESET_STAGES.WIPING || restoring
   const [hidden, setHidden] = useState(false)
   const [notificationEnabled, setNotificationEnabled] = useState(() => notificationsEnabled(user?.uid))
   const restoreRef = useRef(null)
@@ -247,14 +248,14 @@ export default function Header({ view, onViewChange, onOpenWallets, onOpenInstal
                         e.target.value = ''
                         if (!f) return
                         setGearOpen(false)
-                        setBusy(true)
+                        setRestoring(true)
                         try {
                           await importBackup(f, user?.uid)
                           notify('Backup dipulihkan. Muat ulang halaman untuk melihat data baru.')
                           setTimeout(() => window.location.reload(), 1200)
                         } catch (err) {
                           notify(err?.message || 'Gagal memulihkan backup')
-                          setBusy(false)
+                          setRestoring(false)
                         }
                       }}
                     />

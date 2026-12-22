@@ -135,13 +135,14 @@ export async function fetchPages(query, pageSize = 500) {
   }
 }
 
-export async function loadAll(uid) {
+export async function loadAll(uid, _attempt = 0) {
   needClient()
   const read = (table) => fetchPages(() => supabase.from(table).select('*', { count: 'exact' }).eq('user_id', uid).order('id'))
   const [w, m, c, t, tpl, bt] = await Promise.all(['wallets', 'months', 'categories', 'transactions', 'recurring_templates', 'budget_templates'].map(read))
   if (!w.length || !m.length) {
+    if (_attempt >= 1) throw new Error('Gagal menyiapkan data awal akun di Supabase.')
     await ensureSeeded(uid)
-    return loadAll(uid)
+    return loadAll(uid, _attempt + 1)
   }
   const wallets = w.filter((x) => !x.deleted).map(mapWallet).sort((a,b) => a.order - b.order)
   const months = Object.fromEntries(m.map((r) => [r.id, { ...mapMonth(r), categories: [], transactions: [] }]))

@@ -102,8 +102,9 @@ export default function Stats() {
       for (const cat of m.categories || []) {
         const used = categoryUsed(cat.id, txs)
         if (used <= 0) continue
-        if (!catMap[cat.id]) catMap[cat.id] = { name: cat.name, color: cat.color, value: 0 }
-        catMap[cat.id].value += used
+        const key = cat.key || cat.name || cat.id
+        if (!catMap[key]) catMap[key] = { name: cat.name, color: cat.color, value: 0 }
+        catMap[key].value += used
       }
       return {
         mId,
@@ -170,9 +171,9 @@ export default function Stats() {
       label: cur.label,
       prevLabel: prev.label,
       items: [
-        { label: 'Pemasukan', cur: cur.income, prev: prev.income },
-        { label: 'Belanja', cur: cur.spent, prev: prev.spent },
-        { label: 'Sisa', cur: cur.left, prev: prev.left },
+        { label: 'Pemasukan', cur: cur.income, prev: prev.income, higherIsBetter: true },
+        { label: 'Belanja', cur: cur.spent, prev: prev.spent, higherIsBetter: false },
+        { label: 'Sisa', cur: cur.left, prev: prev.left, higherIsBetter: true },
       ],
     }
   })()
@@ -266,12 +267,13 @@ export default function Stats() {
             {compare.items.map((it) => {
               const diff = it.cur - it.prev
               const up = diff > 0
+              const good = it.higherIsBetter ? up : !up
               return (
                 <div key={it.label} className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 dark:border-slate-800/80 dark:bg-slate-800/40">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{it.label}</span>
                     {diff !== 0 && (
-                      <span className={`text-[10px] font-semibold tabular-nums ${up ? 'text-rose-500' : 'text-teal-600'}`}>
+                      <span className={`text-[10px] font-semibold tabular-nums ${good ? 'text-teal-600 dark:text-teal-400' : 'text-rose-500 dark:text-rose-400'}`}>
                         {up ? '▲' : '▼'} {formatRupiah(Math.abs(diff))}
                       </span>
                     )}
