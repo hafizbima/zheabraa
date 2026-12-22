@@ -3,6 +3,7 @@ import { render, cleanup, waitFor, within } from '@testing-library/react'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
 import localBackend from '../src/store/backends/local.js'
+import { addMonths, labelOf, monthIdOf, todayISO } from '../src/lib/dates.js'
 
 import '@testing-library/jest-dom/vitest'
 
@@ -32,6 +33,39 @@ beforeEach(() => {
 })
 
 describe('Gimme Money smoke', () => {
+  it('confirms rollover before creating the next month from the header', async () => {
+    const user = userEvent.setup()
+    const { uid } = await localBackend.signIn('rollover@test.com', 'abcdef')
+    const monthId = monthIdOf(new Date())
+    const nextId = addMonths(monthId, 1)
+    const data = await localBackend.loadAll(uid)
+    const walletId = data.wallets[0].id
+    const savings = data.months[monthId].categories.find(c => c.name === 'Tabungan')
+    await localBackend.updateCategory(uid, monthId, savings.id, { budgetAmount: 7000, goalAmount: 50000 })
+    await localBackend.setTransaction(uid, monthId, { id: 'qa-income', type: 'income', amount: 100000, walletId, date: todayISO() })
+    await localBackend.saveGoalTransaction(uid, monthId, { id: 'qa-deposit', type: 'expense', goalType: 'deposit', amount: 2000, categoryId: savings.id, walletId, date: todayISO() })
+
+    const { findByRole, getByRole } = render(<App />)
+    const nextButton = await findByRole('button', { name: 'Bulan berikutnya' })
+    await user.click(nextButton)
+    const dialog = await findByRole('dialog', { name: 'Mulai Bulan Baru' })
+    await user.click(within(dialog).getByRole('button', { name: 'Batal' }))
+    expect((await localBackend.loadAll(uid)).months[nextId]).toBeUndefined()
+
+    await user.click(nextButton)
+    await user.click(within(await findByRole('dialog', { name: 'Mulai Bulan Baru' })).getByRole('button', { name: 'Buat' }))
+    await findByRole('button', { name: labelOf(nextId) })
+    const next = (await localBackend.loadAll(uid)).months[nextId]
+    expect(next.carryOver).toBe(91000)
+    expect(next.categories.find(c => c.name === 'Tabungan')).toMatchObject({ savedAmount: 9000, virtualSavedAmount: 7000, budgetAmount: 7000 })
+
+    await user.click(getByRole('button', { name: 'Bulan sebelumnya' }))
+    await findByRole('button', { name: labelOf(monthId) })
+    await user.click(getByRole('button', { name: 'Bulan berikutnya' }))
+    await findByRole('button', { name: labelOf(nextId) })
+    expect((await localBackend.loadAll(uid)).months[nextId]).toEqual(next)
+  }, 20000)
+
   it('login -> dashboard -> add transaction -> history -> wallets', async () => {    const user = userEvent.setup()
     const { getByText, getByPlaceholderText, getByRole, getAllByText, findByText, findByRole, findAllByText } = render(<App />)
 

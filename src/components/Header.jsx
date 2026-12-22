@@ -24,6 +24,11 @@ export default function Header({ view, onViewChange, onOpenWallets, onOpenInstal
   const [notificationEnabled, setNotificationEnabled] = useState(() => notificationsEnabled(user?.uid))
   const restoreRef = useRef(null)
   const monthIds = Object.keys(months).sort().reverse()
+  const openNextMonth = () => {
+    const nextId = addMonths(currentMonthId, 1)
+    if (months[nextId]) switchMonth(nextId)
+    else setConfirmNew(true)
+  }
 
   useEffect(() => {
     setNotificationEnabled(notificationsEnabled(user?.uid))
@@ -316,7 +321,7 @@ export default function Header({ view, onViewChange, onOpenWallets, onOpenInstal
           <button
             onClick={() => {
               haptic.selection()
-              switchMonth(addMonths(currentMonthId, 1))
+              openNextMonth()
             }}
             aria-label="Bulan berikutnya"
             className={`flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-xl transition active:scale-95 focus:outline-none focus:ring-2 focus:ring-teal-500/20 ${isDark ? 'text-slate-400 hover:bg-slate-800 hover:text-slate-200' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
@@ -415,7 +420,7 @@ export default function Header({ view, onViewChange, onOpenWallets, onOpenInstal
             <button
               onClick={() => {
                 setMenuOpen(false)
-                setConfirmNew(true)
+                openNextMonth()
               }}
               className={`flex w-full items-center gap-2 border-t px-4 py-3 text-left text-sm font-medium ${isDark ? 'border-slate-800 text-slate-200 hover:bg-slate-800' : 'border-slate-100 text-slate-800 hover:bg-slate-50'}`}
             >
