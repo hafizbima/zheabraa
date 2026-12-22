@@ -19,6 +19,7 @@ export function defaultCategories() {
     budgetAmount: 0,
     goalAmount: 0,
     savedAmount: 0,
+    virtualSavedAmount: 0,
     color: CATEGORY_COLORS[i % CATEGORY_COLORS.length],
     order: i,
   }))

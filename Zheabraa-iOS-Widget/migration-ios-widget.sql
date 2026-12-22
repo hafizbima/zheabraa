@@ -76,6 +76,7 @@ begin
         'id', x.id, 'type', x.type, 'amount', x.amount,
         'categoryId', x.category_id, 'recurringTemplateId', x.recurring_template_id,
         'fromSavedAmount', x.from_saved_amount,
+        'fromVirtualSavedAmount', to_jsonb(x)->'from_virtual_saved_amount',
         'goalType', coalesce(x.goal_type, case
           when pg_catalog.strpos(x.description, '[goal-deposit]') > 0
             or x.description like 'Menabung ke %' or x.description like 'Setor ke %' then 'deposit'

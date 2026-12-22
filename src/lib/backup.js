@@ -33,11 +33,13 @@ export function validateBackup(data) {
   for (const [id, m] of Object.entries(data.months)) {
     if (!m || !/^\d{4}-(0[1-9]|1[0-2])$/.test(id) || !money(m.carryOver ?? 0) || !array(m.categories || []) || !array(m.transactions || [])) fail()
     if ((m.categories || []).some(c => !c || !validId(c.id) || !validId(c.name) || ![c.budgetAmount ?? 0, c.savedAmount ?? 0, c.goalAmount ?? 0].every(x => money(x) && x >= 0))) fail()
+    if ((m.categories || []).some(c => c.virtualSavedAmount != null && (!money(c.virtualSavedAmount) || c.virtualSavedAmount < 0 || c.virtualSavedAmount > (c.savedAmount || 0)))) fail()
     for (const t of m.transactions || []) {
       if (!t || !validId(t.id) || !money(t.amount) || t.amount < 0 || !['expense','income','refund','transfer'].includes(t.type) || typeof t.date !== 'string' || t.date.slice(0,7) !== id) fail()
       const date = new Date(t.date + 'T00:00:00Z')
       if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0,10) !== t.date) fail()
       if (t.type === 'transfer' && (!t.walletId || !t.toWalletId || t.walletId === t.toWalletId)) fail()
+      if (t.fromVirtualSavedAmount != null && (t.goalType !== 'withdraw' || !money(t.fromVirtualSavedAmount) || t.fromVirtualSavedAmount < 0 || !money(t.fromSavedAmount) || t.fromSavedAmount < 0 || t.fromSavedAmount + t.fromVirtualSavedAmount > t.amount)) fail()
     }
   }
   if ((data.templates || []).some(t => !t || !validId(t.id) || !money(t.amount) || t.amount <= 0)) fail()

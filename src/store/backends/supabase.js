@@ -11,8 +11,8 @@ function needClient() {
 // --- row <-> shape mapping ---
 const WALLET_FIELDS = { name: 'name', color: 'color', openingBalance: 'opening_balance', order: 'sort_order', deleted: 'deleted' }
 const MONTH_FIELDS = { label: 'label', carryOver: 'carry_over', incomes: 'incomes', note: 'note', createdAt: 'created_at', carryOverWalletId: 'carry_over_wallet_id' }
-const CAT_FIELDS = { name: 'name', budgetAmount: 'budget_amount', goalAmount: 'goal_amount', savedAmount: 'saved_amount', goalDeadline: 'goal_deadline', color: 'color', key: 'key', order: 'sort_order', walletId: 'wallet_id', pocketType: 'pocket_type' }
-const TX_FIELDS = { date: 'date', amount: 'amount', type: 'type', categoryId: 'category_id', walletId: 'wallet_id', toWalletId: 'to_wallet_id', recurringTemplateId: 'recurring_template_id', description: 'description', createdAt: 'created_at', goalType: 'goal_type', fromSavedAmount: 'from_saved_amount' }
+const CAT_FIELDS = { name: 'name', budgetAmount: 'budget_amount', goalAmount: 'goal_amount', savedAmount: 'saved_amount', virtualSavedAmount: 'virtual_saved_amount', goalDeadline: 'goal_deadline', color: 'color', key: 'key', order: 'sort_order', walletId: 'wallet_id', pocketType: 'pocket_type' }
+const TX_FIELDS = { date: 'date', amount: 'amount', type: 'type', categoryId: 'category_id', walletId: 'wallet_id', toWalletId: 'to_wallet_id', recurringTemplateId: 'recurring_template_id', description: 'description', createdAt: 'created_at', goalType: 'goal_type', fromSavedAmount: 'from_saved_amount', fromVirtualSavedAmount: 'from_virtual_saved_amount' }
 const TEMPLATE_FIELDS = { dayOfMonth: 'day_of_month', type: 'type', amount: 'amount', categoryId: 'category_id', walletId: 'wallet_id', toWalletId: 'to_wallet_id', description: 'description', active: 'active', skipMonths: 'skip_months', createdAt: 'created_at' }
 
 function mapWallet(r) {
@@ -38,7 +38,7 @@ function mapMonth(r) {
   }
 }
 function mapCategory(r) {
-  return { id: r.id, name: r.name, budgetAmount: r.budget_amount, goalAmount: Number(r.goal_amount) || 0, savedAmount: Number(r.saved_amount) || 0, goalDeadline: r.goal_deadline || '', color: r.color, key: r.key || null, order: r.sort_order, walletId: r.wallet_id || null, pocketType: r.pocket_type || null }
+  return { id: r.id, name: r.name, budgetAmount: r.budget_amount, goalAmount: Number(r.goal_amount) || 0, savedAmount: Number(r.saved_amount) || 0, virtualSavedAmount: r.virtual_saved_amount ?? null, goalDeadline: r.goal_deadline || '', color: r.color, key: r.key || null, order: r.sort_order, walletId: r.wallet_id || null, pocketType: r.pocket_type || null }
 }
 function mapTransaction(r) {
   let goalType = r.goal_type || undefined
@@ -69,6 +69,7 @@ function mapTransaction(r) {
     description: r.description,
     goalType,
     fromSavedAmount: r.from_saved_amount ?? undefined,
+    fromVirtualSavedAmount: r.from_virtual_saved_amount ?? undefined,
     createdAt: Number(r.created_at) || 0,
   }
 }

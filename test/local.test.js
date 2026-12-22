@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import * as local from '../src/store/backends/local.js'
 import { monthIdOf, addMonths } from '../src/lib/dates.js'
+import { allTransactions, freeLeft, goalSaved, monthLeftTotal, walletBalance } from '../src/lib/calc.js'
 
 function getDetail(mId) {
   let data = null
@@ -41,7 +42,7 @@ describe('financial persistence', () => {
     const user = 'goals@example.invalid'
     await local.signIn(user, '123456')
     const data = await local.loadAll(user)
-    const cat = { id: 'goal-a', name: 'Goal', savedAmount: 40000, budgetAmount: 60000, goalAmount: 200000 }
+    const cat = { id: 'goal-a', name: 'Goal', savedAmount: 40000, virtualSavedAmount: 0, budgetAmount: 60000, goalAmount: 200000 }
     await local.setCategory(user, curMonth, cat)
     const tx = { id: 'withdraw-a', date: `${curMonth}-01`, type: 'expense', goalType: 'withdraw', amount: 100000, categoryId: cat.id, walletId: data.wallets[0].id }
     await local.saveGoalTransaction(user, curMonth, tx)
@@ -60,6 +61,29 @@ describe('financial persistence', () => {
     const categories = (await local.loadAll('u')).months[curMonth].categories
     expect(categories.find(c=>c.id==='source').budgetAmount).toBe(60)
     expect(categories.find(c=>c.id==='destination').budgetAmount).toBe(60)
+  })
+
+  it('releases carried virtual savings without crediting a wallet or changing total assets', async () => {
+    await local.signIn('rollover@example.invalid', '123456')
+    const data = await local.loadAll('u')
+    const wallet = data.wallets[0]
+    const cat = { id:'virtual', name:'Virtual savings', savedAmount:7000, virtualSavedAmount:7000, budgetAmount:7000, goalAmount:50000 }
+    await local.setCategory('u', curMonth, cat)
+    const before = structuredClone(await local.loadAll('u'))
+    const tx = {id:'virtual-withdraw',categoryId:cat.id,walletId:wallet.id,date:`${curMonth}-01`,type:'expense',goalType:'withdraw',amount:7000}
+    await local.saveGoalTransaction('u',curMonth,tx)
+    const after = await local.loadAll('u'), month = after.months[curMonth]
+    expect(month.transactions.find(t => t.id === tx.id)).toMatchObject({fromSavedAmount:0,fromVirtualSavedAmount:7000})
+    expect(goalSaved(month.categories.find(c => c.id === cat.id),month.transactions).saved).toBe(7000)
+    expect(freeLeft(month)).toBe(freeLeft(before.months[curMonth]) + 7000)
+    expect(monthLeftTotal(month)).toBe(monthLeftTotal(before.months[curMonth]))
+    expect(walletBalance(wallet,allTransactions(after.months))).toBe(walletBalance(wallet,allTransactions(before.months)))
+  })
+
+  it('refuses transactions against an unresolved legacy savings balance', async () => {
+    await local.signIn('legacy@example.invalid','123456')
+    await local.setCategory('u',curMonth,{id:'legacy',name:'Legacy',savedAmount:7000,budgetAmount:0})
+    await expect(local.saveGoalTransaction('u',curMonth,{id:'legacy-withdraw',categoryId:'legacy',date:`${curMonth}-01`,type:'expense',goalType:'withdraw',amount:1000})).rejects.toThrow('diklasifikasikan')
   })
 })
 

@@ -62,7 +62,7 @@ function freeMoneySpent(transactions) {
   let refund = 0
   for (const t of transactions) {
     if (isGoalWithdraw(t)) {
-      refund += withdrawalWalletCredit(t)
+      refund += withdrawalWalletCredit(t) + (t.fromVirtualSavedAmount || 0)
       continue
     }
     if (t.categoryId != null && !isGoalDeposit(t)) continue
@@ -277,9 +277,9 @@ function summary(payload, expectedMonth, referenceDate = new Date()) {
   }
   const templates = payload.templates.map(t=>({...t, amount:numeric(t.amount)}))
   const transactions = month.transactions
-  // Identical net spending convention to Stats.jsx (includes goal movements).
+  // Internal savings movements and transfers are not consumption.
   const spent = transactions.reduce((sum,t) =>
-    t.type === 'transfer' || t.type === 'income' ? sum : sum + (t.type === 'refund' ? -t.amount : t.amount), 0)
+    isGoalDeposit(t) || isGoalWithdraw(t) ? sum : sum + (t.type === 'expense' ? t.amount : t.type === 'refund' ? -t.amount : 0), 0)
   const pockets = month.categories.map(c=>{
     const saving = isSavingCategory(c)
     const status = categoryStatus(c,transactions)

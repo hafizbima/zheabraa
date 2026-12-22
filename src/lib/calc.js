@@ -26,6 +26,35 @@ export function withdrawalWalletCredit(tx) {
   return typeof tx.fromSavedAmount === 'number' ? tx.fromSavedAmount : (tx.amount || 0)
 }
 
+// savedAmount includes accumulated savings from earlier months. The virtual
+// subset has never left a wallet, so only the remainder is real saved cash.
+export function savingsNeedsReview(category) {
+  return (category?.savedAmount || 0) > 0 && category.virtualSavedAmount == null
+}
+
+export function savingsWithdrawalSplit(category, amount) {
+  const virtual = Math.max(0, category.virtualSavedAmount || 0)
+  const cash = Math.max(0, (category.savedAmount || 0) - virtual)
+  const fromSaved = Math.min(cash, amount)
+  const fromVirtual = Math.min(virtual, amount - fromSaved)
+  return { fromSaved, fromVirtual, fromBudget: amount - fromSaved - fromVirtual }
+}
+
+// Savings movements and transfers change where money is held, not spending.
+export function isOrdinaryExpense(tx) {
+  return tx.type === 'expense' && !isGoalDeposit(tx) && !isGoalWithdraw(tx)
+}
+
+export function isOrdinaryRefund(tx) {
+  return tx.type === 'refund' && !isGoalDeposit(tx) && !isGoalWithdraw(tx)
+}
+
+export function netSpendingAmount(tx) {
+  if (isOrdinaryExpense(tx)) return tx.amount || 0
+  if (isOrdinaryRefund(tx)) return -(tx.amount || 0)
+  return 0
+}
+
 export function isSavingCategory(c) {
   return Boolean(c && (c.goalAmount > 0 || c.savedAmount > 0 || c.pocketType === 'saving'))
 }
@@ -66,7 +95,7 @@ export function freeMoneySpent(transactions) {
   let refund = 0
   for (const t of transactions) {
     if (isGoalWithdraw(t)) {
-      refund += withdrawalWalletCredit(t)
+      refund += withdrawalWalletCredit(t) + (t.fromVirtualSavedAmount || 0)
       continue
     }
     if (t.categoryId != null && !isGoalDeposit(t)) continue

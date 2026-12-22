@@ -1,3 +1,5 @@
+import { isOrdinaryExpense, netSpendingAmount } from './calc.js'
+
 function categoryKey(category) {
   return category?.key || category?.name || ''
 }
@@ -8,12 +10,13 @@ function categorySpending(month) {
   const result = new Map()
 
   for (const tx of month?.transactions || []) {
-    if (tx.type !== 'expense' && tx.type !== 'refund') continue
+    const amount = netSpendingAmount(tx)
+    if (amount === 0) continue
     const category = byId.get(tx.categoryId)
     if (!category) continue
     const key = categoryKey(category)
     const current = result.get(key) || { key, name: category.name, color: category.color, amount: 0 }
-    current.amount += tx.type === 'refund' ? -(tx.amount || 0) : tx.amount || 0
+    current.amount += amount
     result.set(key, current)
   }
   return [...result.values()].filter((item) => item.amount > 0)
@@ -34,7 +37,7 @@ export function buildSpendingInsights(months, monthIds = Object.keys(months || {
       totals.set(item.key, current)
     }
     for (const tx of month.transactions || []) {
-      if (tx.type !== 'expense' || !tx.date) continue
+      if (!isOrdinaryExpense(tx) || !tx.date) continue
       const amount = tx.amount || 0
       totalSpending += amount
       const [year, monthNumber, day] = tx.date.split('-').map(Number)

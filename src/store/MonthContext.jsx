@@ -4,7 +4,7 @@ import { useAuth } from './AuthContext.jsx'
 import { useData } from './DataContext.jsx'
 import { monthIdOf, addMonths, labelOf, todayISO } from '../lib/dates.js'
 import { uid, slugify } from '../lib/id.js'
-import { carryOverAmount, isGoalDeposit, isGoalWithdraw } from '../lib/calc.js'
+import { carryOverAmount, isGoalDeposit, isGoalWithdraw, savingsNeedsReview } from '../lib/calc.js'
 import { rolloverCategories } from '../lib/rollover.js'
 import { createBlankMonth } from './defaults.js'
 
@@ -72,11 +72,15 @@ export function MonthProvider({ children }) {
     const carry = cur ? carryOverAmount(cur) : 0
     const carryWalletId = cur?.carryOverWalletId || (wallets.length === 1 ? wallets[0]?.id : null)
     const carryOvers = carry ? [{ walletId: carryWalletId, amount: carry }] : []
+    if (cur?.categories?.some(savingsNeedsReview)) {
+      notify('Saldo tabungan lama perlu diklasifikasikan sebelum membuat bulan baru.', 'error')
+      return false
+    }
     const cats = rolloverCategories(cur, optionsOrTemplate)
     const ok = await mutate(backend.createNextMonth(user.uid, nextId, carry, cats, carryWalletId, carryOvers), 'Gagal membuat bulan baru')
     if (ok) setCurrentMonthId(nextId)
     return ok
-  }, [user, months, currentMonthId, wallets, mutate])
+  }, [user, months, currentMonthId, wallets, mutate, notify])
 
   const saveBudgetTemplate = useCallback(
     (name) => {
@@ -280,6 +284,7 @@ export function MonthProvider({ children }) {
         goalAmount: data.goalAmount || 0,
         goalDeadline: data.goalDeadline || null,
         savedAmount: data.savedAmount || 0,
+        virtualSavedAmount: data.savedAmount > 0 ? null : 0,
         walletId: data.walletId || null,
         pocketType: data.pocketType || null,
         color: data.color,

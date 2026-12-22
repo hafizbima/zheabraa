@@ -9,7 +9,7 @@ vi.mock('../src/store/StoreContext.jsx', () => ({
     currentMonthId: '2026-12',
     months: {
       '2026-12': {
-        categories: [{ id: 'goal', name: 'Tabungan', budgetAmount: 10000, savedAmount: 4000, goalAmount: 50000 }],
+        categories: [{ id: 'goal', name: 'Tabungan', budgetAmount: 10000, savedAmount: 4000, virtualSavedAmount: 0, goalAmount: 50000 }],
         transactions: [],
       },
     },

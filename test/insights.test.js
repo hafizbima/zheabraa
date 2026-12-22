@@ -2,6 +2,17 @@ import { describe, expect, it } from 'vitest'
 import { buildSpendingInsights } from '../src/lib/insights.js'
 
 describe('spending insights', () => {
+  it('does not mistake deposits or withdrawals for spending', () => {
+    const insights = buildSpendingInsights({'2026-12': {
+      categories: [{id:'transport',name:'Transport'},{id:'goal',name:'Tabungan'}],
+      transactions: [
+        {type:'expense',categoryId:'transport',amount:3000,date:'2026-12-22'},
+        {type:'expense',categoryId:'goal',amount:4000,goalType:'deposit',date:'2026-12-26'},
+        {type:'expense',categoryId:'goal',amount:7000,goalType:'withdraw',date:'2026-12-26'},
+      ],
+    }})
+    expect(insights).toEqual([expect.objectContaining({type:'top-category',name:'Transport',amount:3000})])
+  })
   it('finds the top category, monthly increase, and weekend pattern', () => {
     const months = {
       '2026-09': {

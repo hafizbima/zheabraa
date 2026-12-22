@@ -1,11 +1,14 @@
 import { formatRupiah } from '../lib/money.js'
 import { haptic } from '../lib/haptics.js'
 import { useStore } from '../store/StoreContext.jsx'
+import { savingsNeedsReview } from '../lib/calc.js'
 
 export default function SavingsGoalCard({ goal, onOpenDetail, onDeposit, onWithdraw }) {
   const { wallets = [] } = useStore()
   const { name, color, saved, goal: targetAmount, pct, done, deadline, plan, walletId } = goal
   const wallet = wallets.find((w) => w.id === walletId)
+  const needsReview = savingsNeedsReview(goal.category)
+  const physical = Math.max(0, (goal.category?.savedAmount || 0) - (goal.category?.virtualSavedAmount || 0))
 
   const handleCardClick = () => {
     haptic.selection()
@@ -90,6 +93,10 @@ export default function SavingsGoalCard({ goal, onOpenDetail, onDeposit, onWithd
           {pct}%
         </span>
       </div>
+
+      <p className="mt-1 text-xs tabular-nums text-slate-500 dark:text-slate-400">
+        {needsReview ? 'Saldo lama belum diklasifikasikan' : `Dana fisik ${formatRupiah(physical)} · Budget virtual ${formatRupiah(Math.max(0, saved - physical))}`}
+      </p>
 
       {/* Progress Bar (scaleX) */}
       <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">

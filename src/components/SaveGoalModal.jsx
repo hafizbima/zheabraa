@@ -4,7 +4,7 @@ import { formatRupiah, toInt, formatNumberInput } from '../lib/money.js'
 import { btn } from '../lib/buttons.js'
 import { haptic } from '../lib/haptics.js'
 import { useStore } from '../store/StoreContext.jsx'
-import { singleWalletBalance, walletBalance, allTransactions, freeLeft, goalSaved } from '../lib/calc.js'
+import { singleWalletBalance, walletBalance, allTransactions, freeLeft, goalSaved, savingsNeedsReview, savingsWithdrawalSplit } from '../lib/calc.js'
 
 // mode: 'nabung' (uang bebas / dompet → tabungan) | 'pakai' (tabungan → belanja / dompet)
 export default function SaveGoalModal({ cat, mode = 'nabung', available = 0, onSubmit, onClose }) {
@@ -34,7 +34,8 @@ export default function SaveGoalModal({ cat, mode = 'nabung', available = 0, onS
 
   const selectedWallet = wallets.find((w) => w.id === walletId) || wallets[0] || null
   const selectedBal = selectedWallet ? getWalletBal(selectedWallet) : 0
-  const walletCredit = isUse ? Math.min(Math.max(0, activeCat.savedAmount || 0), amt) : 0
+  const needsReview = savingsNeedsReview(activeCat)
+  const walletCredit = isUse && !needsReview ? savingsWithdrawalSplit(activeCat, amt).fromSaved : 0
   const releasedBudget = isUse ? amt - walletCredit : 0
   const projectedBal = isUse ? selectedBal + walletCredit : selectedBal - amt
 
@@ -60,7 +61,7 @@ export default function SaveGoalModal({ cat, mode = 'nabung', available = 0, onS
     amt <= 0 ? 'EMPTY' : over ? 'OVER_SAVINGS' : exceedsFree ? 'EXCEEDS_FREE' : 'VALID'
   const canSubmit =
     (validationState === 'VALID' || validationState === 'EXCEEDS_FREE') &&
-    Boolean(pocketId) &&
+    !needsReview && Boolean(pocketId) &&
     (wallets.length === 0 || Boolean(walletId))
 
   const handlePocketChange = (newPocketId) => {
@@ -260,7 +261,8 @@ export default function SaveGoalModal({ cat, mode = 'nabung', available = 0, onS
                   Saldo dompet tidak mencukupi untuk setoran ini.
                 </p>
               )}
-              {isUse && releasedBudget > 0 && (
+              {needsReview && <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">Saldo tabungan lama perlu diklasifikasikan sebagai dana fisik atau virtual sebelum transaksi baru.</p>}
+              {isUse && !needsReview && releasedBudget > 0 && (
                 <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
                   {formatRupiah(walletCredit)} kembali ke dompet; {formatRupiah(releasedBudget)} dilepas dari budget yang sudah berada di rekening.
                 </p>

@@ -1,8 +1,6 @@
-import { daysRemainingInMonth, freeLeft, isGoalDeposit, isGoalWithdraw, isRecurringBillPaid } from './calc.js'
+import { daysRemainingInMonth, freeLeft, isOrdinaryExpense as ordinaryExpense, isRecurringBillPaid } from './calc.js'
 import { monthIdOf } from './dates.js'
 import { recurringTransactions } from './recurring.js'
-
-const ordinaryExpense = (t) => t.type === 'expense' && !isGoalDeposit(t) && !isGoalWithdraw(t)
 
 export function financeOutlook(months, templates, wallets, now = new Date()) {
   const id = monthIdOf(now)

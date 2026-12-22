@@ -1,6 +1,6 @@
 import { monthIdOf } from '../../lib/dates.js'
 import { createBlankMonth, defaultWallets } from '../defaults.js'
-import { categoryUsed } from '../../lib/calc.js'
+import { categoryUsed, savingsNeedsReview, savingsWithdrawalSplit } from '../../lib/calc.js'
 import { recurringTransactions } from '../../lib/recurring.js'
 
 const AUTH_KEY = 'gmm:auth'
@@ -371,12 +371,12 @@ export async function saveGoalTransaction(uid, mId, tx) {
   if (!cat || !Number.isSafeInteger(tx.amount) || tx.amount <= 0 || !['deposit', 'withdraw'].includes(tx.goalType) || tx.date.slice(0, 7) !== mId) throw new Error('Transaksi tabungan tidak valid')
   const saved = cat.savedAmount || 0
   const budget = cat.budgetAmount || 0
+  if (savingsNeedsReview(cat)) throw new Error('Saldo tabungan lama perlu diklasifikasikan')
   const availableBudget = Math.max(0, budget - Math.max(0, categoryUsed(cat.id, list)))
-  const fromSaved = tx.goalType === 'withdraw' ? Math.min(saved, tx.amount) : 0
-  const fromBudget = tx.goalType === 'withdraw' ? tx.amount - fromSaved : 0
+  const {fromSaved,fromVirtual,fromBudget} = tx.goalType === 'withdraw' ? savingsWithdrawalSplit(cat, tx.amount) : {fromSaved:0,fromVirtual:0,fromBudget:0}
   if (fromBudget > availableBudget) throw new Error('Saldo tabungan tidak mencukupi')
-  cats[i] = { ...cat, pocketType: 'saving', walletId: cat.walletId || tx.walletId, savedAmount: saved + (tx.goalType === 'deposit' ? tx.amount : -fromSaved), budgetAmount: budget - fromBudget }
-  store.transactions[mId] = [{ ...tx, fromSavedAmount: tx.goalType === 'withdraw' ? fromSaved : null }, ...list]
+  cats[i] = { ...cat, pocketType: 'saving', walletId: cat.walletId || tx.walletId, savedAmount: saved + (tx.goalType === 'deposit' ? tx.amount : -(fromSaved + fromVirtual)), virtualSavedAmount: (cat.virtualSavedAmount || 0) - fromVirtual, budgetAmount: budget - fromBudget }
+  store.transactions[mId] = [{ ...tx, fromSavedAmount: tx.goalType === 'withdraw' ? fromSaved : null, fromVirtualSavedAmount: tx.goalType === 'withdraw' ? fromVirtual : null }, ...list]
   persist()
   emitDetail(mId)
 }

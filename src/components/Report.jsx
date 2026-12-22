@@ -13,6 +13,9 @@ import {
   singleWalletBalance,
   allTransactions,
   isGoalWithdraw,
+  withdrawalWalletCredit,
+  isOrdinaryExpense,
+  isOrdinaryRefund,
 } from '../lib/calc.js'
 
 export default function Report() {
@@ -25,8 +28,8 @@ export default function Report() {
   const allocated = totalAllocated(month)
   const pool = freePool(month)
   const left = freeLeft(month)
-  const spent = txs.filter((t) => t.type === 'expense' && !isGoalWithdraw(t)).reduce((a, t) => a + (t.amount || 0), 0)
-  const refunded = txs.filter((t) => t.type === 'refund').reduce((a, t) => a + (t.amount || 0), 0)
+  const spent = txs.filter(isOrdinaryExpense).reduce((a, t) => a + (t.amount || 0), 0)
+  const refunded = txs.filter(isOrdinaryRefund).reduce((a, t) => a + (t.amount || 0), 0)
   const saved = (month.categories || [])
     .filter((c) => c.goalAmount > 0)
     .reduce((a, c) => a + goalSaved(c, txs).saved, 0)
@@ -58,7 +61,7 @@ export default function Report() {
 
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <div className="rounded-2xl border border-slate-200/80 bg-white/70 p-4 shadow-tactile-sm dark:border-slate-800 dark:bg-slate-900/60">
-          <p className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">Pemasukan</p>
+          <p className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">Pemasukan + carry-over</p>
           <p className="text-base font-bold tabular-nums text-slate-900 dark:text-white">{formatRupiah(inflow)}</p>
         </div>
         <div className="rounded-2xl border border-slate-200/80 bg-white/70 p-4 shadow-tactile-sm dark:border-slate-800 dark:bg-slate-900/60">
@@ -131,8 +134,11 @@ export default function Report() {
                 <tr key={t.id} className="border-b border-slate-100 dark:border-slate-800/40">
                   <td className="py-2.5 px-3 tabular-nums text-slate-500 dark:text-slate-400">{t.date}</td>
                   <td className="py-2.5 px-3 text-slate-800 dark:text-slate-200">{t.description || '-'}</td>
-                  <td className={`py-2.5 px-3 text-right tabular-nums font-semibold ${t.type === 'refund' || t.type === 'income' ? 'text-teal-600 dark:text-teal-400' : 'text-rose-600 dark:text-rose-400'}`}>
-                    {t.type === 'refund' || t.type === 'income' ? '+' : '−'}{formatRupiah(t.amount)}
+                  <td className={`py-2.5 px-3 text-right tabular-nums font-semibold ${t.type === 'refund' || t.type === 'income' || isGoalWithdraw(t) ? 'text-teal-600 dark:text-teal-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                    {t.type === 'refund' || t.type === 'income' || isGoalWithdraw(t) ? '+' : '-'}{formatRupiah(isGoalWithdraw(t) ? withdrawalWalletCredit(t) : t.amount)}
+                    {isGoalWithdraw(t) && withdrawalWalletCredit(t) !== t.amount && (
+                      <div className="text-xs font-normal text-slate-500 dark:text-slate-400">Tarik {formatRupiah(t.amount)} · budget {formatRupiah(t.amount - withdrawalWalletCredit(t))}</div>
+                    )}
                   </td>
                 </tr>
               ))}

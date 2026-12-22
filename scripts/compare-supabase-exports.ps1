@@ -1,5 +1,5 @@
 # Compare two verified dashboard exports without displaying any private records.
-param([string]$BeforeCsv, [string]$AfterCsv)
+param([string]$BeforeCsv, [string]$AfterCsv, [switch]$VirtualSavings)
 $ErrorActionPreference = 'Stop'
 if (-not $BeforeCsv) { $BeforeCsv = (Read-Host 'Path CSV SEBELUM migration').Trim().Trim('"') }
 if (-not $AfterCsv) { $AfterCsv = (Read-Host 'Path CSV SESUDAH migration').Trim().Trim('"') }
@@ -35,8 +35,8 @@ foreach ($table in @('wallets', 'months', 'categories', 'transactions', 'recurri
     $old = $before | Where-Object { $_.section -ceq $table }
     $new = $after | Where-Object { $_.section -ceq $table }
     $excluded = @()
-    if ($table -eq 'categories') { $excluded = @('wallet_id', 'pocket_type') }
-    if ($table -eq 'transactions') { $excluded = @('goal_type', 'from_saved_amount') }
+    if ($table -eq 'categories') { $excluded = if ($VirtualSavings) { @('virtual_saved_amount') } else { @('wallet_id', 'pocket_type') } }
+    if ($table -eq 'transactions') { $excluded = if ($VirtualSavings) { @('from_virtual_saved_amount') } else { @('goal_type', 'from_saved_amount') } }
     $same = $old.row_count -eq $new.row_count -and
         (Get-ProtectedJson $old $excluded) -ceq (Get-ProtectedJson $new $excluded)
     if ($same) {
@@ -47,5 +47,6 @@ foreach ($table in @('wallets', 'months', 'categories', 'transactions', 'recurri
     }
 }
 if ($different -ne 0) { throw 'Snapshot berbeda. Hentikan deployment sampai perbedaan diperiksa.' }
-Write-Host 'DATA_MATCH: keenam tabel cocok; empat kolom migration dikecualikan.' -ForegroundColor Green
+if ($VirtualSavings) { Write-Host 'DATA_MATCH: keenam tabel cocok; hanya dua kolom virtual savings dikecualikan.' -ForegroundColor Green }
+else { Write-Host 'DATA_MATCH: keenam tabel cocok; empat kolom migration dikecualikan.' -ForegroundColor Green }
 Write-Host 'Metadata struktur dan token widget tidak termasuk perbandingan data ini.'

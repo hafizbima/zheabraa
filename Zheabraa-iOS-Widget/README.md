@@ -4,7 +4,7 @@ Widget pribadi yang terhubung ke Supabase project Zheabraa. Dibuat berdasarkan s
 
 ## Isi paket
 - **Zheabraa-Widget.js** — satu script mandiri, untuk SEMUA ukuran.
-- **migration-ios-widget.sql** - tambahkan RPC serta tabel token widget yang terisolasi. Jalankan `supabase/migration-financial-integrity.sql` dari repository Zheabraa terlebih dahulu agar split penarikan tabungan tersedia.
+- **migration-ios-widget.sql** - tambahkan RPC serta tabel token widget yang terisolasi. Jalankan `supabase/migration-financial-integrity.sql` lalu `supabase/migration-virtual-savings.sql` dari repository Zheabraa agar split penarikan tabungan tersedia. Instalasi widget lama otomatis mendapat pembaruan RPC dari migrasi virtual savings; perbarui juga script Scriptable.
 - **postflight-ios-widget.sql** - pemeriksaan read-only untuk memastikan hak akses RPC dan tabel token privat setelah migrasi.
 - **test-widget.mjs** — tes perhitungan dan simulasi runtime Scriptable.
 - **README.md** — panduan ini.

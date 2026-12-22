@@ -276,5 +276,5 @@ alter table public.months add column if not exists carry_over_wallet_id text;
 alter table public.categories add column if not exists goal_amount integer not null default 0;
 alter table public.categories add column if not exists goal_deadline text;
 
--- Required next step: run migration-financial-integrity.sql before deploying the current frontend.
+-- Required next steps: run migration-financial-integrity.sql and migration-virtual-savings.sql before deploying the current frontend.
 

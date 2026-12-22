@@ -5,7 +5,7 @@ import { formatRupiah } from '../lib/money.js'
 import { useCountUp } from '../hooks/useCountUp.js'
 import { labelOf } from '../lib/dates.js'
 import {
-  totalInflow,
+  totalIncome,
   totalAllocated,
   categoryUsed,
   monthLeftTotal,
@@ -14,6 +14,7 @@ import {
   allTransactions,
   isGoalWithdraw,
   withdrawalWalletCredit,
+  netSpendingAmount,
 } from '../lib/calc.js'
 import DonutChart from './DonutChart.jsx'
 import EmptyState from './EmptyState.jsx'
@@ -83,10 +84,7 @@ export default function Stats() {
           }
           continue
         }
-        if (t.type !== 'income') {
-          if (t.type === 'refund') net -= t.amount || 0
-          else net += t.amount || 0
-        }
+        net += netSpendingAmount(t)
         const wid = t.walletId ?? (isSingle ? primaryId : null)
         if (wid) {
           walMap[wid] ||= { in: 0, out: 0 }
@@ -95,12 +93,12 @@ export default function Stats() {
           else walMap[wid].out += t.amount || 0
         }
       }
-      const inc = totalInflow(m)
+      const inc = totalIncome(m)
       const aloc = totalAllocated(m)
       income += inc
       allocated += aloc
       spent += net
-      left += monthLeftTotal(m)
+      left = monthLeftTotal(m)
       for (const cat of m.categories || []) {
         const used = categoryUsed(cat.id, txs)
         if (used <= 0) continue
@@ -140,11 +138,12 @@ export default function Stats() {
     const bucket = {}
     for (const mId of ranged) {
       for (const t of months[mId]?.transactions || []) {
-        if (t.type === 'transfer') continue
+        const amount = netSpendingAmount(t)
+        if (amount === 0) continue
         if (!t.date) continue
         const k = gran === 'harian' ? t.date : weekStartISO(t.date)
         bucket[k] ||= 0
-        bucket[k] += t.type === 'refund' ? -(t.amount || 0) : t.amount || 0
+        bucket[k] += amount
       }
     }
     const keys = Object.keys(bucket).sort()
@@ -451,7 +450,7 @@ export default function Stats() {
           </table>
         </div>
         <p className="mt-2 text-[11px] text-slate-400">
-          Sisa = sisa kategori + uang bebas (dihitung seperti carry-over bulan berikutnya).
+          Pemasukan tidak termasuk carry-over. Sisa mencakup uang bebas, sisa pocket, dan tabungan; ringkasan menampilkan sisa bulan terakhir dalam rentang.
         </p>
       </section>
 
