@@ -17,6 +17,7 @@ import DonutChart from './DonutChart.jsx'
 import EmptyState from './EmptyState.jsx'
 import { btn } from '../lib/buttons.js'
 import { buildSpendingInsights } from '../lib/insights.js'
+import FinanceOutlook from './FinanceOutlook.jsx'
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
 
 function compactNum(v) {
@@ -250,6 +251,8 @@ export default function Stats() {
           </p>
         </div>
       </section>
+
+      <FinanceOutlook />
 
       {/* Perbandingan bulan terakhir vs sebelumnya */}
       {compare && (

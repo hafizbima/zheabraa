@@ -10,6 +10,7 @@ vi.mock('../src/store/backend.js', async () => {
   const local = await import('../src/store/backends/local.js')
   return { default: local.default }
 })
+vi.mock('../src/lib/config.js', () => ({ privateMode: false, localMode: true, configurationError: false }))
 
 const { default: App } = await import('../src/App.jsx')
 

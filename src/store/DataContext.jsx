@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState, useCallback, useRef } from 'react'
 import backend from './backend.js'
 import { useAuth } from './AuthContext.jsx'
 
@@ -12,6 +12,10 @@ export function DataProvider({ children }) {
   const [templates, setTemplates] = useState([])
   const [budgetTemplates, setBudgetTemplates] = useState([])
   const [notice, setNotice] = useState(null)
+  const [dataUid, setDataUid] = useState(null)
+  const activeUid = useRef(null)
+  activeUid.current = user?.uid || null
+  const refreshId = useRef(0)
 
   const notify = useCallback((msg, type = null) => {
     if (!msg) {
@@ -50,12 +54,16 @@ export function DataProvider({ children }) {
   // load semua data sekali (dengan offline cache fallback); panggil ulang setelah tiap mutasi
   const refresh = useCallback(async () => {
     if (!user) return
+    const requestId = ++refreshId.current
+    const isCurrent = () => activeUid.current === user.uid && refreshId.current === requestId
+    let timer
     try {
       // timeout 15 detik biar loading tidak menggantung
       const d = await Promise.race([
         backend.loadAll(user.uid),
-        new Promise((_, rej) => setTimeout(() => rej(new Error('Waktu habis')), 15000)),
+        new Promise((_, rej) => { timer = setTimeout(() => rej(new Error('Waktu habis')), 15000) }),
       ])
+      if (!isCurrent()) return
       setWallets(d.wallets || [])
       setMonths(d.months || {})
       setTemplates(d.templates || [])
@@ -64,6 +72,7 @@ export function DataProvider({ children }) {
         localStorage.setItem('gmm_cache_' + user.uid, JSON.stringify(d))
       } catch {}
     } catch (e) {
+      if (!isCurrent()) return
       // Jika jaringan gagal / offline, gunakan cache lokal bila ada
       try {
         const raw = localStorage.getItem('gmm_cache_' + user.uid)
@@ -89,7 +98,8 @@ export function DataProvider({ children }) {
         report(e, 'Gagal memuat data')
       }
     } finally {
-      setWalletsReceived(true)
+      clearTimeout(timer)
+      if (isCurrent()) setWalletsReceived(true)
     }
   }, [user, report, notify])
 
@@ -106,12 +116,18 @@ export function DataProvider({ children }) {
   }, [user, refresh])
 
   const mutate = useCallback(
-    (promise, errMsg, rollbackFn) => {
-      if (!user) return Promise.resolve()
-      return promise.then(() => refresh()).catch((e) => {
+    async (promise, errMsg, rollbackFn) => {
+      if (!user) return false
+      try {
+        await promise
+        await refresh()
+        return true
+      } catch (e) {
         if (typeof rollbackFn === 'function') rollbackFn()
+        await refresh()
         report(e, errMsg)
-      })
+        return false
+      }
     },
     [user, refresh, report],
   )
@@ -119,6 +135,7 @@ export function DataProvider({ children }) {
   // Saat user terdeteksi, langsung baca dari cache lokal (0ms render), lalu sinkron data terbaru
   useEffect(() => {
     if (!user) {
+      setDataUid(null)
       setWallets([])
       setMonths({})
       setTemplates([])
@@ -126,6 +143,12 @@ export function DataProvider({ children }) {
       setWalletsReceived(false)
       return
     }
+    setDataUid(user.uid)
+    setWallets([])
+    setMonths({})
+    setTemplates([])
+    setBudgetTemplates([])
+    setWalletsReceived(false)
     try {
       const raw = localStorage.getItem('gmm_cache_' + user.uid)
       if (raw) {
@@ -144,14 +167,14 @@ export function DataProvider({ children }) {
 
   const value = useMemo(
     () => ({
-      wallets,
+      wallets: dataUid === user?.uid ? wallets : [],
       setWallets,
-      walletsReceived,
-      months,
+      walletsReceived: dataUid === user?.uid && walletsReceived,
+      months: dataUid === user?.uid ? months : {},
       setMonths,
-      templates,
+      templates: dataUid === user?.uid ? templates : [],
       setTemplates,
-      budgetTemplates,
+      budgetTemplates: dataUid === user?.uid ? budgetTemplates : [],
       setBudgetTemplates,
       notice,
       notify,
@@ -159,7 +182,7 @@ export function DataProvider({ children }) {
       mutate,
       resetAllData,
     }),
-    [wallets, walletsReceived, months, templates, budgetTemplates, notice, notify, refresh, mutate, resetAllData],
+    [user?.uid, dataUid, wallets, walletsReceived, months, templates, budgetTemplates, notice, notify, refresh, mutate, resetAllData],
   )
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>

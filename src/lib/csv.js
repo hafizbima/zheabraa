@@ -47,6 +47,7 @@ export function parseCSV(text) {
       value += ch
     }
   }
+  if (quoted) throw new Error('CSV memiliki kutipan yang tidak ditutup')
   row.push(value)
   if (row.some((cell) => String(cell).trim() !== '')) rows.push(row)
   return rows
@@ -62,27 +63,30 @@ function cell(row, index) {
 }
 
 function parseAmount(value) {
-  const raw = String(value || '').trim()
+  const raw = String(value || '').trim().replace(/^Rp\s*/i, '')
   const negative = /^-/.test(raw)
-  const digits = raw.replace(/[^0-9]/g, '')
-  const amount = Number(digits || 0)
-  return { amount, negative }
+  const unsigned = raw.replace(/^-/, '')
+  // Whole-rupiah values only: plain integers or Indonesian thousand grouping.
+  const valid = /^\d+$/.test(unsigned) || /^\d{1,3}(\.\d{3})+$/.test(unsigned)
+  const amount = valid ? Number(unsigned.replace(/\./g, '')) : NaN
+  return { amount: Number.isSafeInteger(amount) && amount <= 2147483647 ? amount : 0, negative }
 }
 
 function parseDate(value) {
   const raw = String(value || '').trim()
-  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw
   const match = raw.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/)
-  if (match) return `${match[3]}-${String(match[2]).padStart(2, '0')}-${String(match[1]).padStart(2, '0')}`
-  return ''
+  const iso = match ? `${match[3]}-${match[2].padStart(2, '0')}-${match[1].padStart(2, '0')}` : raw
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return ''
+  const d = new Date(`${iso}T00:00:00Z`)
+  return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === iso ? iso : ''
 }
 
 function normalizeType(value, amount) {
   const type = String(value || '').trim().toLowerCase()
   if (type.includes('income') || type.includes('pemasukan') || type.includes('credit') || type.includes('kredit')) return 'income'
-  if (type.includes('refund') || type.includes('koreksi') || type.includes('refund')) return 'refund'
+  if (type.includes('refund') || type.includes('koreksi')) return 'refund'
   if (type.includes('transfer')) return 'transfer'
-  return amount.negative ? 'expense' : 'expense'
+  return 'expense'
 }
 
 export function parseTransactionCSV(text) {

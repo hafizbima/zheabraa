@@ -11,6 +11,7 @@ import Login from './components/Login.jsx'
 import LandingPage from './components/LandingPage.jsx'
 import LegalPage from './components/LegalPage.jsx'
 import NotFound from './components/NotFound.jsx'
+import { privateMode, configurationError } from './lib/config.js'
 
 // Lazy load non-critical routes and modals to minimize initial bundle size
 const SavingsView = lazy(() => import('./components/SavingsView.jsx'))
@@ -24,6 +25,7 @@ const TransferForm = lazy(() => import('./components/TransferForm.jsx'))
 const IosInstallPrompt = lazy(() => import('./components/IosInstallPrompt.jsx'))
 
 export default function App() {
+  if (configurationError) return <main className="mx-auto max-w-md p-6"><h1 className="text-xl font-semibold">Konfigurasi Zheabraa belum valid</h1><p className="mt-2">Atur backend Supabase dan kredensial publik sebelum menggunakan aplikasi private.</p></main>
   return (
     <RouterProvider>
       <StoreProvider>
@@ -41,7 +43,9 @@ function Root() {
   useEffect(() => {
     if (!ready) return
 
-    if (pathname === '/dashboard' && !user) {
+    if (privateMode && (pathname === '/' || pathname === '/register')) {
+      navigate(user ? '/dashboard' : '/login', { replace: true })
+    } else if (pathname === '/dashboard' && !user) {
       navigate('/login', { replace: true })
     } else if (
       (pathname === '/login' || pathname === '/register' || pathname === '/forgot-password') &&
@@ -68,6 +72,7 @@ function Root() {
   }
 
   // Routing Pages
+  if (privateMode && (pathname === '/' || pathname === '/register')) return null
   if (pathname === '/') {
     return <LandingPage />
   }

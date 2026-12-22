@@ -18,29 +18,28 @@ export async function importBackup(file, uid) {
   } catch {
     throw new Error('File backup tidak valid')
   }
-  if (!data.wallets || !data.months) throw new Error('File backup tidak valid')
+  validateBackup(data)
+  await backend.restoreAll(uid, data)
+}
 
-  if (backend.mode === 'local') {
-    await backend.restoreAll(uid, data)
-    return
+export function validateBackup(data) {
+  const fail = () => { throw new Error('File backup tidak valid') }
+  const validId = (x) => typeof x === 'string' && x.length > 0
+  const money = (x) => Number.isInteger(x) && x >= -2147483648 && x <= 2147483647
+  const array = (x) => Array.isArray(x)
+  if (!data || data.version !== 1 || !array(data.wallets) || !data.months || typeof data.months !== 'object' || array(data.months)) fail()
+  if (![data.templates || [], data.budgetTemplates || []].every(array)) fail()
+  if (data.wallets.some(w => !w || !validId(w.id) || !validId(w.name) || !money(w.openingBalance ?? 0))) fail()
+  for (const [id, m] of Object.entries(data.months)) {
+    if (!m || !/^\d{4}-(0[1-9]|1[0-2])$/.test(id) || !money(m.carryOver ?? 0) || !array(m.categories || []) || !array(m.transactions || [])) fail()
+    if ((m.categories || []).some(c => !c || !validId(c.id) || !validId(c.name) || ![c.budgetAmount ?? 0, c.savedAmount ?? 0, c.goalAmount ?? 0].every(x => money(x) && x >= 0))) fail()
+    for (const t of m.transactions || []) {
+      if (!t || !validId(t.id) || !money(t.amount) || t.amount < 0 || !['expense','income','refund','transfer'].includes(t.type) || typeof t.date !== 'string' || t.date.slice(0,7) !== id) fail()
+      const date = new Date(t.date + 'T00:00:00Z')
+      if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0,10) !== t.date) fail()
+      if (t.type === 'transfer' && (!t.walletId || !t.toWalletId || t.walletId === t.toWalletId)) fail()
+    }
   }
-  // ponytail: supabase di-push per record — lambat untuk data besar, cukup untuk backup pribadi
-  for (const w of data.wallets) await backend.setWallet(uid, w)
-  for (const mId of Object.keys(data.months)) {
-    const m = data.months[mId]
-    await backend.setMonth(uid, {
-      id: mId,
-      label: m.label || mId,
-      carryOver: m.carryOver || 0,
-      carryOverWalletId: m.carryOverWalletId || null,
-      carryOvers: m.carryOvers || [],
-      incomes: m.incomes || [],
-      note: m.note || '',
-      createdAt: m.createdAt || Date.now(),
-    })
-    for (const c of m.categories || []) await backend.setCategory(uid, mId, c)
-    for (const t of m.transactions || []) await backend.setTransaction(uid, mId, t)
-  }
-  for (const t of data.templates || []) await backend.addTemplate(uid, t)
-  for (const t of data.budgetTemplates || []) await backend.addBudgetTemplate(uid, t)
+  if ((data.templates || []).some(t => !t || !validId(t.id) || !money(t.amount) || t.amount <= 0)) fail()
+  if ((data.budgetTemplates || []).some(t => !t || !validId(t.id) || !validId(t.name) || !array(t.categories))) fail()
 }

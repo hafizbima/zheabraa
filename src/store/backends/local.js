@@ -1,5 +1,7 @@
 import { monthIdOf } from '../../lib/dates.js'
 import { createBlankMonth, defaultWallets } from '../defaults.js'
+import { categoryUsed } from '../../lib/calc.js'
+import { recurringTransactions } from '../../lib/recurring.js'
 
 const AUTH_KEY = 'gmm:auth'
 const PREFIX = 'gmm:v1'
@@ -45,14 +47,15 @@ function migrate(raw) {
         ? m.carryOvers
         : (m.carryOver ? [{ walletId: m.carryOverWalletId || null, amount: m.carryOver }] : []),
       incomes: m.incomes || [],
+      note: m.note || '',
       createdAt: m.createdAt || Date.now(),
     }
-    if (Array.isArray(m.categories)) categories[id] = m.categories
+    categories[id] = Array.isArray(raw.categories?.[id]) ? raw.categories[id] : (Array.isArray(m.categories) ? m.categories : [])
     // migrasi incomes jsonb → transaksi type='income' (sekali jalan, idempoten)
-    const txs = Array.isArray(m.transactions) ? [...m.transactions] : []
+    const txs = Array.isArray(raw.transactions?.[id]) ? [...raw.transactions[id]] : (Array.isArray(m.transactions) ? [...m.transactions] : [])
     if (Array.isArray(m.incomes)) {
       for (const inc of m.incomes) {
-        if (!inc || txs.some((t) => t.id === inc.id)) continue
+        if (!inc?.id || !(inc.amount > 0) || txs.some((t) => t.id === inc.id)) continue
         txs.push({
           id: inc.id,
           date: `${id}-01`,
@@ -73,14 +76,15 @@ function migrate(raw) {
 
 function persist() {
   if (!store.user) return
-  saveJSON(`${PREFIX}:${store.user.uid}`, {
-    wallets: store.wallets,
-    months: store.months,
-    categories: store.categories,
-    transactions: store.transactions,
-    templates: store.templates,
-    budgetTemplates: store.budgetTemplates,
-  })
+  try {
+    localStorage.setItem(`${PREFIX}:${store.user.uid}`, JSON.stringify({
+      wallets: store.wallets, months: store.months, categories: store.categories,
+      transactions: store.transactions, templates: store.templates, budgetTemplates: store.budgetTemplates,
+    }))
+  } catch {
+    load(store.user.uid)
+    throw new Error('Penyimpanan lokal gagal. Periksa ruang penyimpanan perangkat.')
+  }
 }
 
 function seed() {
@@ -105,6 +109,7 @@ function load(uid) {
     store.categories = migrated.categories
     store.transactions = migrated.transactions
     store.templates = migrated.templates
+    store.budgetTemplates = migrated.budgetTemplates
   } else {
     seed()
   }
@@ -215,7 +220,7 @@ export function subscribeMonthDetail(uid, mId, cb) {
 }
 
 // --- wallets ---
-export function setWallet(uid, w) {
+export async function setWallet(uid, w) {
   const i = store.wallets.findIndex((x) => x.id === w.id)
   if (i >= 0) store.wallets[i] = { ...store.wallets[i], ...w }
   else store.wallets.push(w)
@@ -223,7 +228,7 @@ export function setWallet(uid, w) {
   emitWallets()
   return Promise.resolve()
 }
-export function updateWallet(uid, id, patch) {
+export async function updateWallet(uid, id, patch) {
   const i = store.wallets.findIndex((x) => x.id === id)
   if (i >= 0) {
     store.wallets[i] = { ...store.wallets[i], ...patch }
@@ -232,7 +237,7 @@ export function updateWallet(uid, id, patch) {
   }
   return Promise.resolve()
 }
-export function removeWallet(uid, id) {
+export async function removeWallet(uid, id) {
   store.wallets = store.wallets.filter((x) => x.id !== id)
   persist()
   emitWallets()
@@ -240,79 +245,19 @@ export function removeWallet(uid, id) {
 }
 
 // --- months ---
-function pad2(n) {
-  return String(n).padStart(2, '0')
-}
-
 function generateRecurring(uid, mId) {
-  const defaultWalletId = store.wallets[0]?.id || null
-  const now = new Date()
-  const curMonth = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`
-  const todayDay = now.getDate()
-  if (mId < curMonth) return
   const month = store.months[mId]
-  store.transactions[mId] = store.transactions[mId] || []
-  let changed = false
-  for (const t of store.templates) {
-    if (!t.active) continue
-    const day = Math.min(28, Math.max(1, t.dayOfMonth || 1))
-    if (mId === curMonth && day > todayDay) continue
-    if (Array.isArray(t.skipMonths) && t.skipMonths.includes(mId)) continue // bulan di-skip user
-    if (t.type === 'bill') continue // tagihan dibuat saat user menekan Bayar
-    if (t.type === 'income') {
-      const id = `recur-${t.id}-${mId}`
-      if (store.transactions[mId].some((x) => x.id === id)) continue
-      store.transactions[mId].unshift({
-        id,
-        date: `${mId}-01`,
-        type: 'income',
-        amount: t.amount || 0,
-        categoryId: null,
-        walletId: t.walletId || defaultWalletId,
-        toWalletId: null,
-        description: t.description || 'Pemasukan berulang',
-        createdAt: Date.now(),
-      })
-      changed = true
-      continue
-    }
-    const id = `recur-${t.id}-${mId}-${pad2(day)}`
-    if (store.transactions[mId].some((x) => x.id === id)) continue
-    store.transactions[mId].unshift(
-      t.type === 'transfer'
-        ? {
-            id,
-            date: `${mId}-${pad2(day)}`,
-            amount: t.amount || 0,
-            type: 'transfer',
-            categoryId: null,
-            walletId: t.walletId || defaultWalletId,
-            toWalletId: t.toWalletId || null,
-            description: t.description || 'Transfer berulang',
-            createdAt: Date.now(),
-          }
-        : {
-            id,
-            date: `${mId}-${pad2(day)}`,
-            amount: t.amount || 0,
-            type: 'expense',
-            categoryId: t.categoryId || null,
-            walletId: t.walletId || defaultWalletId,
-            toWalletId: null,
-            description: t.description || 'Transaksi berulang',
-            createdAt: Date.now(),
-          },
-    )
-    changed = true
-  }
-  if (changed) {
-    persist()
-    emitDetail(mId)
-    emitMonths()
-  }
+  if (!month) return
+  const months = Object.fromEntries(Object.entries(store.months).map(([id, m]) => [id, { ...m, categories: store.categories[id] || [], transactions: store.transactions[id] || [] }]))
+  const pending = recurringTransactions(months[mId], store.templates, store.wallets, months)
+  if (!pending.length) return
+  store.transactions[mId] = [...pending, ...(store.transactions[mId] || [])]
+  persist()
+  emitDetail(mId)
+  emitMonths()
 }
 
-export function setMonth(uid, month) {
+export async function setMonth(uid, month) {
   const existing = store.months[month.id] || {}
   store.months[month.id] = {
     ...existing,
@@ -324,7 +269,7 @@ export function setMonth(uid, month) {
   emitMonths()
   return Promise.resolve()
 }
-export function ensureMonth(uid, mId) {
+export async function ensureMonth(uid, mId) {
   if (store.months[mId]) return Promise.resolve()
   const blank = createBlankMonth(mId)
   store.months[mId] = {
@@ -345,7 +290,7 @@ export function ensureMonth(uid, mId) {
   emitDetail(mId)
   return Promise.resolve()
 }
-export function createNextMonth(uid, mId, carryOver, cats, carryOverWalletId, carryOvers) {
+export async function createNextMonth(uid, mId, carryOver, cats, carryOverWalletId, carryOvers) {
   if (store.months[mId]) return Promise.resolve()
   const blank = createBlankMonth(mId)
   const finalWalletId = carryOverWalletId || store.wallets[0]?.id || null
@@ -373,7 +318,7 @@ export function createNextMonth(uid, mId, carryOver, cats, carryOverWalletId, ca
 }
 
 // --- categories ---
-export function setCategory(uid, mId, cat) {
+export async function setCategory(uid, mId, cat) {
   store.categories[mId] = store.categories[mId] || []
   const i = store.categories[mId].findIndex((c) => c.id === cat.id)
   if (i >= 0) store.categories[mId][i] = { ...store.categories[mId][i], ...cat }
@@ -382,7 +327,7 @@ export function setCategory(uid, mId, cat) {
   emitDetail(mId)
   return Promise.resolve()
 }
-export function updateCategory(uid, mId, id, patch) {
+export async function updateCategory(uid, mId, id, patch) {
   const list = store.categories[mId] || []
   const i = list.findIndex((c) => c.id === id)
   if (i >= 0) {
@@ -392,7 +337,7 @@ export function updateCategory(uid, mId, id, patch) {
   }
   return Promise.resolve()
 }
-export function removeCategory(uid, mId, id) {
+export async function removeCategory(uid, mId, id) {
   store.categories[mId] = (store.categories[mId] || []).filter((c) => c.id !== id)
   store.transactions[mId] = (store.transactions[mId] || []).map((t) =>
     t.categoryId === id ? { ...t, categoryId: null } : t,
@@ -406,7 +351,7 @@ export function removeCategory(uid, mId, id) {
 }
 
 // --- transactions ---
-export function setTransaction(uid, mId, tx) {
+export async function setTransaction(uid, mId, tx) {
   store.transactions[mId] = store.transactions[mId] || []
   const i = store.transactions[mId].findIndex((t) => t.id === tx.id)
   if (i >= 0) store.transactions[mId][i] = { ...store.transactions[mId][i], ...tx }
@@ -415,7 +360,36 @@ export function setTransaction(uid, mId, tx) {
   emitDetail(mId)
   return Promise.resolve()
 }
-export function updateTransaction(uid, mId, id, patch) {
+
+// A savings entry and its category balance are persisted together.
+export async function saveGoalTransaction(uid, mId, tx) {
+  const cats = store.categories[mId] || []
+  const i = cats.findIndex((c) => c.id === tx.categoryId)
+  const cat = cats[i]
+  const list = store.transactions[mId] || []
+  if (list.some((t) => t.id === tx.id)) return
+  if (!cat || !Number.isSafeInteger(tx.amount) || tx.amount <= 0 || !['deposit', 'withdraw'].includes(tx.goalType) || tx.date.slice(0, 7) !== mId) throw new Error('Transaksi tabungan tidak valid')
+  const saved = cat.savedAmount || 0
+  const budget = cat.budgetAmount || 0
+  const availableBudget = Math.max(0, budget - Math.max(0, categoryUsed(cat.id, list)))
+  const fromSaved = tx.goalType === 'withdraw' ? Math.min(saved, tx.amount) : 0
+  const fromBudget = tx.goalType === 'withdraw' ? tx.amount - fromSaved : 0
+  if (fromBudget > availableBudget) throw new Error('Saldo tabungan tidak mencukupi')
+  cats[i] = { ...cat, pocketType: 'saving', walletId: cat.walletId || tx.walletId, savedAmount: saved + (tx.goalType === 'deposit' ? tx.amount : -fromSaved), budgetAmount: budget - fromBudget }
+  store.transactions[mId] = [{ ...tx, fromSavedAmount: tx.goalType === 'withdraw' ? fromSaved : null }, ...list]
+  persist()
+  emitDetail(mId)
+}
+
+export async function reallocateBudget(uid, mId, fromId, toId, amount) {
+  const cats = store.categories[mId] || []
+  const from = cats.find(c => c.id === fromId), to = cats.find(c => c.id === toId)
+  if (!from || !to || fromId === toId || !Number.isSafeInteger(amount) || amount <= 0 || amount > (from.budgetAmount || 0) - Math.max(0, categoryUsed(fromId, store.transactions[mId] || []))) throw new Error('Budget sumber tidak mencukupi')
+  store.categories[mId] = cats.map(c => c.id === fromId ? { ...c, budgetAmount: (c.budgetAmount || 0) - amount } : c.id === toId ? { ...c, budgetAmount: (c.budgetAmount || 0) + amount } : c)
+  persist()
+  emitDetail(mId)
+}
+export async function updateTransaction(uid, mId, id, patch) {
   const list = store.transactions[mId] || []
   const i = list.findIndex((t) => t.id === id)
   if (i >= 0) {
@@ -425,7 +399,7 @@ export function updateTransaction(uid, mId, id, patch) {
   }
   return Promise.resolve()
 }
-export function removeTransaction(uid, mId, id) {
+export async function removeTransaction(uid, mId, id) {
   store.transactions[mId] = (store.transactions[mId] || []).filter((t) => t.id !== id)
   persist()
   emitDetail(mId)
@@ -454,14 +428,14 @@ export async function moveTransaction(uid, mId, id, targetId, newTx) {
 export function listTemplates(uid) {
   return Promise.resolve([...store.templates])
 }
-export function addTemplate(uid, t) {
+export async function addTemplate(uid, t) {
   const i = store.templates.findIndex((x) => x.id === t.id)
   if (i >= 0) store.templates[i] = { ...store.templates[i], ...t }
   else store.templates.push(t)
   persist()
   return Promise.resolve()
 }
-export function updateTemplate(uid, id, patch) {
+export async function updateTemplate(uid, id, patch) {
   const i = store.templates.findIndex((x) => x.id === id)
   if (i >= 0) {
     store.templates[i] = { ...store.templates[i], ...patch }
@@ -469,7 +443,7 @@ export function updateTemplate(uid, id, patch) {
   }
   return Promise.resolve()
 }
-export function removeTemplate(uid, id) {
+export async function removeTemplate(uid, id) {
   store.templates = store.templates.filter((x) => x.id !== id)
   persist()
   return Promise.resolve()
@@ -479,19 +453,19 @@ export function removeTemplate(uid, id) {
 export function listBudgetTemplates(uid) {
   return Promise.resolve(store.budgetTemplates.map((t) => ({ ...t, categories: (t.categories || []).map((c) => ({ ...c })) })))
 }
-export function addBudgetTemplate(uid, template) {
+export async function addBudgetTemplate(uid, template) {
   const i = store.budgetTemplates.findIndex((x) => x.id === template.id)
   if (i >= 0) store.budgetTemplates[i] = { ...store.budgetTemplates[i], ...template }
   else store.budgetTemplates.push(template)
   persist()
   return Promise.resolve()
 }
-export function removeBudgetTemplate(uid, id) {
+export async function removeBudgetTemplate(uid, id) {
   store.budgetTemplates = store.budgetTemplates.filter((t) => t.id !== id)
   persist()
   return Promise.resolve()
 }
-export function applyRecurring(uid, mId) {
+export async function applyRecurring(uid, mId) {
   generateRecurring(uid, mId)
   return Promise.resolve()
 }
@@ -500,7 +474,9 @@ export async function resetPassword() {
   // Not applicable in local mode
 }
 
-export async function loadAll(uid) {  const months = {}
+export async function loadAll(uid) {
+  for (const id of Object.keys(store.months)) generateRecurring(uid, id)
+  const months = {}
   for (const id of Object.keys(store.months)) {
     months[id] = {
       ...store.months[id],
@@ -530,6 +506,7 @@ export async function restoreAll(uid, data) {  const migrated = migrate({
   store.transactions = migrated.transactions
   store.templates = migrated.templates
   store.budgetTemplates = migrated.budgetTemplates
+  store.budgetTemplates = migrated.budgetTemplates
   persist()
   emitAll()
 }
@@ -558,6 +535,8 @@ export default {
   updateCategory,
   removeCategory,
   setTransaction,
+  saveGoalTransaction,
+  reallocateBudget,
   updateTransaction,
   removeTransaction,
   moveTransaction,

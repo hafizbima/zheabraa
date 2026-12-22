@@ -1,6 +1,7 @@
 -- RLS referensial: cegah transaksi/template menunjuk kategori atau dompet milik user lain
 -- (sebelumnya kategori_id/wallet_id adalah teks bebas tanpa cek kepemilikan).
 -- Jalankan sekali di: Supabase Dashboard > SQL Editor
+alter table public.recurring_templates add column if not exists to_wallet_id text;
 
 drop policy if exists "transactions_insert" on public.transactions;
 create policy "transactions_insert" on public.transactions

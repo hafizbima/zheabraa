@@ -182,6 +182,7 @@ create index if not exists idx_categories_key on public.categories (user_id, mon
 
 
 -- ########## migration-rls-referential.sql ##########
+alter table public.recurring_templates add column if not exists to_wallet_id text;
 
 -- RLS referensial: cegah transaksi/template menunjuk kategori atau dompet milik user lain
 -- (sebelumnya kategori_id/wallet_id adalah teks bebas tanpa cek kepemilikan).
@@ -274,4 +275,6 @@ alter table public.months add column if not exists note text not null default ''
 alter table public.months add column if not exists carry_over_wallet_id text;
 alter table public.categories add column if not exists goal_amount integer not null default 0;
 alter table public.categories add column if not exists goal_deadline text;
+
+-- Required next step: run migration-financial-integrity.sql before deploying the current frontend.
 

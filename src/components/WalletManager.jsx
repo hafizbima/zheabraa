@@ -113,14 +113,14 @@ export default function WalletManager({ onClose }) {
       for (const w of wallets) {
         const d = drafts[w.id]
         if (d && (d.name !== w.name || d.color !== w.color || toInt(d.openingBalance) !== w.openingBalance)) {
-          await updateWallet(w.id, { name: d.name, color: d.color, openingBalance: toInt(d.openingBalance) })
+          if (!await updateWallet(w.id, { name: d.name, color: d.color, openingBalance: toInt(d.openingBalance) })) { setSaveStatus('idle'); return }
         }
       }
       if (orderDirty) {
         for (const w of wallets) {
           const newIdx = orderIds.indexOf(w.id)
           if (newIdx !== baseOrder.indexOf(w.id)) {
-            await updateWallet(w.id, { order: newIdx })
+            if (!await updateWallet(w.id, { order: newIdx })) { setSaveStatus('idle'); return }
           }
         }
       }
@@ -357,7 +357,7 @@ export default function WalletManager({ onClose }) {
                     onClick={async () => {
                       const newOpening = (d.openingBalance || 0) + delta
                       updateDraft(w.id, { openingBalance: newOpening })
-                      await updateWallet(w.id, { openingBalance: toInt(newOpening) })
+                      if (!await updateWallet(w.id, { openingBalance: toInt(newOpening) })) return
                       notify(`Saldo ${w.name} berhasil disesuaikan`)
                       setSubDialog(null)
                     }}

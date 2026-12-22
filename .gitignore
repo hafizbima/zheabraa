@@ -7,3 +7,6 @@ dist
 .vercel/
 firebase-debug.log
 .firebase/
+*.dump
+*.dump.partial
+Supabase Snippet *.csv

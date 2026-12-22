@@ -142,14 +142,14 @@ export default function CategoryManager({ onClose }) {
           if ((d.goalDeadline || '') !== (cat.goalDeadline || '') || cat.goalDeadline) {
             patch.goalDeadline = d.goalDeadline || null
           }
-          await updateCategory(currentMonthId, cat.id, patch)
+          if (!await updateCategory(currentMonthId, cat.id, patch)) { setSaveStatus('idle'); return }
         }
       }
       if (orderDirty) {
         for (const cat of cats) {
           const newIdx = orderIds.indexOf(cat.id)
           if (newIdx !== baseOrder.indexOf(cat.id)) {
-            await updateCategory(currentMonthId, cat.id, { order: newIdx })
+            if (!await updateCategory(currentMonthId, cat.id, { order: newIdx })) { setSaveStatus('idle'); return }
           }
         }
       }

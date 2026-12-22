@@ -21,6 +21,7 @@ export default function SaveGoalModal({ cat, mode = 'nabung', available = 0, onS
   const [walletId, setWalletId] = useState(() => activeCat.walletId || wallets[0]?.id || '')
   const [amount, setAmount] = useState('')
   const [desc, setDesc] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   const isUse = mode === 'pakai'
   const amt = toInt(amount)
@@ -79,12 +80,16 @@ export default function SaveGoalModal({ cat, mode = 'nabung', available = 0, onS
     setAmount(formatNumberInput(String(nextVal)))
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e?.preventDefault()
-    if (!canSubmit) return
-    haptic.success()
-    onSubmit(amt, desc.trim(), walletId || undefined, activeCat.id)
-    onClose()
+    if (!canSubmit || submitting) return
+    setSubmitting(true)
+    try {
+      if (await onSubmit(amt, desc.trim(), walletId || undefined, activeCat.id)) {
+        haptic.success()
+        onClose()
+      }
+    } finally { setSubmitting(false) }
   }
 
   return (
@@ -99,7 +104,7 @@ export default function SaveGoalModal({ cat, mode = 'nabung', available = 0, onS
           <button
             type="button"
             onClick={handleSubmit}
-            disabled={!canSubmit}
+            disabled={!canSubmit || submitting}
             className={btn.primary}
           >
             {isUse ? 'Tarik' : 'Setor'}

@@ -1,6 +1,6 @@
 export function isGoalDeposit(tx) {
   if (!tx) return false
-  if (tx.goalType === 'deposit') return true
+  if (tx.goalType) return tx.goalType === 'deposit'
   const desc = tx.description || ''
   return (
     desc.includes('[goal-deposit]') ||
@@ -11,13 +11,17 @@ export function isGoalDeposit(tx) {
 
 export function isGoalWithdraw(tx) {
   if (!tx) return false
-  if (tx.goalType === 'withdraw') return true
+  if (tx.goalType) return tx.goalType === 'withdraw'
   const desc = tx.description || ''
   return (
     desc.includes('[goal-withdraw]') ||
     desc.startsWith('Pakai tabungan ') ||
     desc.startsWith('Tarik tabungan ')
   )
+}
+
+export function isSavingCategory(c) {
+  return Boolean(c && (c.goalAmount > 0 || c.savedAmount > 0 || c.pocketType === 'saving'))
 }
 
 export function categoryUsed(categoryId, transactions) {
@@ -145,9 +149,9 @@ export function categorySpentTotal(transactions) {
 export function monthLeftTotal(month) {
   const txs = month.transactions || []
   const catLeft = (month.categories || [])
-    .filter((c) => !(c.goalAmount > 0))
+    .filter((c) => !isSavingCategory(c))
     .reduce((a, c) => a + categoryLeft(c, txs), 0)
-  const savings = (month.categories || []).reduce((a, c) => a + (c.goalAmount > 0 ? goalSaved(c, txs).saved : 0), 0)
+  const savings = (month.categories || []).reduce((a, c) => a + (isSavingCategory(c) ? goalSaved(c, txs).saved : 0), 0)
   return catLeft + freeLeft(month) + savings
 }
 
@@ -156,7 +160,7 @@ export function monthLeftTotal(month) {
 export function carryOverAmount(month) {
   const txs = month.transactions || []
   const catLeft = (month.categories || [])
-    .filter((c) => !(c.goalAmount > 0))
+    .filter((c) => !isSavingCategory(c))
     .reduce((a, c) => a + categoryLeft(c, txs), 0)
   return catLeft + freeLeft(month)
 }
@@ -248,9 +252,7 @@ export function savingsSummary(months, currentMonthId) {
   const cats = m.categories || []
   const txs = m.transactions || []
 
-  const rawGoals = cats.filter(
-    (c) => (c.goalAmount && c.goalAmount > 0) || (c.savedAmount && c.savedAmount > 0) || c.pocketType === 'saving',
-  )
+  const rawGoals = cats.filter(isSavingCategory)
 
   const goals = rawGoals.map((c) => {
     const progress = goalSaved(c, txs)

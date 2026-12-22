@@ -2,6 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { parseCSV, parseTransactionCSV, sanitizeCSVCell } from '../src/lib/csv.js'
 
 describe('CSV transaction import', () => {
+  it('rejects invalid calendar dates and ambiguous or fractional rupiah input', () => {
+    const result = parseTransactionCSV('date,type,amount\n2026-02-31,expense,1000\n2026-02-28,expense,1000.00\n2026-02-28,expense,1.000')
+    expect(result.errors).toHaveLength(2)
+    expect(result.rows).toHaveLength(1)
+    expect(result.rows[0].amount).toBe(1000)
+  })
   it('parses quoted commas and escaped quotes', () => {
     expect(parseCSV('Tanggal,Keterangan,Nominal\n2026-10-01,"Kopi, susu",25000\n2026-10-02,"Dia bilang ""ok""",10000')).toEqual([
       ['Tanggal', 'Keterangan', 'Nominal'],

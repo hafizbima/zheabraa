@@ -6,7 +6,7 @@ import { categoryLeft } from '../lib/calc.js'
 import { btn } from '../lib/buttons.js'
 
 export default function ReallocateForm({ onClose }) {
-  const { currentMonth: month, currentMonthId, updateCategory } = useStore()
+  const { currentMonth: month, currentMonthId, reallocateBudget } = useStore()
   const cats = month?.categories || []
   const txs = month?.transactions || []
 
@@ -14,6 +14,7 @@ export default function ReallocateForm({ onClose }) {
   const [toId, setToId] = useState('')
   const [amount, setAmount] = useState('')
   const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
 
   const fromCat = cats.find((c) => c.id === fromId)
   const toCat = cats.find((c) => c.id === toId)
@@ -25,14 +26,16 @@ export default function ReallocateForm({ onClose }) {
 
   const submit = async (e) => {
     e?.preventDefault?.()
+    if (saving) return
     if (amt <= 0) return setError('Nominal harus lebih dari 0')
     if (!fromId) return setError('Pilih pocket sumber')
     if (!toId) return setError('Pilih pocket tujuan')
     if (fromId === toId) return setError('Pocket sumber dan tujuan tidak boleh sama')
 
-    await updateCategory(currentMonthId, fromId, { budgetAmount: (fromCat.budgetAmount || 0) - amt })
-    await updateCategory(currentMonthId, toId, { budgetAmount: (toCat.budgetAmount || 0) + amt })
-    onClose()
+    if (amt > fromLeft) return setError('Budget sumber tidak mencukupi')
+    setSaving(true)
+    try { if (await reallocateBudget(currentMonthId, fromId, toId, amt)) onClose() }
+    finally { setSaving(false) }
   }
 
   const targetCats = cats.filter((c) => c.id !== fromId)
@@ -44,7 +47,7 @@ export default function ReallocateForm({ onClose }) {
       footer={
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onClose} className={btn.neutral}>Batal</button>
-          <button type="submit" form="realloc-form" onClick={submit} className={btn.primary}>Pindahkan</button>
+          <button type="submit" form="realloc-form" onClick={submit} disabled={saving} className={btn.primary}>Pindahkan</button>
         </div>
       }
     >

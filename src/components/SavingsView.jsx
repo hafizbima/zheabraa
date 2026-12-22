@@ -317,7 +317,7 @@ export default function SavingsView() {
           }}
           onAdd={async (catData) => {
             if (catData.existingPocketId) {
-              await updateCategory(currentMonthId, catData.existingPocketId, {
+              return updateCategory(currentMonthId, catData.existingPocketId, {
                 goalAmount: catData.goalAmount,
                 ...(catData.goalDeadline ? { goalDeadline: catData.goalDeadline } : {}),
                 ...(catData.walletId ? { walletId: catData.walletId } : {}),
@@ -325,7 +325,7 @@ export default function SavingsView() {
                 pocketType: 'saving',
               })
             } else {
-              await addCategory(currentMonthId, { ...catData, pocketType: 'saving' })
+              return addCategory(currentMonthId, { ...catData, pocketType: 'saving' })
             }
           }}
         />
@@ -352,9 +352,9 @@ export default function SavingsView() {
             const finalCatId = targetCatId || saveModal.cat?.id
             if (!finalCatId) return
             if (saveModal.mode === 'pakai') {
-              useGoal(currentMonthId, finalCatId, amt, desc || undefined, walletId)
+              return useGoal(currentMonthId, finalCatId, amt, desc || undefined, walletId)
             } else {
-              saveToGoal(currentMonthId, finalCatId, amt, walletId, desc || undefined)
+              return saveToGoal(currentMonthId, finalCatId, amt, walletId, desc || undefined)
             }
           }}
         />

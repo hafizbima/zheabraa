@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react'
 import backend from './backend.js'
 import { friendlyAuthError } from '../lib/auth.js'
+import { privateMode } from '../lib/config.js'
 
 const AuthContext = createContext(null)
 
@@ -35,6 +36,7 @@ export function AuthProvider({ children }) {
   }, [])
 
   const signup = useCallback(async (email, password, displayName) => {
+    if (privateMode) return { error: 'Pendaftaran akun baru ditutup.' }
     try {
       await backend.signUp(email, password, displayName)
       return { ok: true }

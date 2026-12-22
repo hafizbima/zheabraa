@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest'
-import { channelName } from '../src/store/backends/supabase.js'
+import { channelName, fetchPages } from '../src/store/backends/supabase.js'
+
+it('fetches all result pages without dropping transactions', async () => {
+  const rows = Array.from({ length: 1201 }, (_, id) => ({ id }))
+  expect(await fetchPages(() => ({ range: async (start, end) => ({ data: rows.slice(start, end + 1) }) }))).toEqual(rows)
+  expect(await fetchPages(() => ({ range: async (start, end) => ({ data: rows.slice(start, Math.min(start + 200, end + 1)), count: rows.length }) }))).toEqual(rows)
+})
 
 describe('supabase channel names', () => {
   const uid = 'u123'

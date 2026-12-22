@@ -73,7 +73,7 @@ export default function RecurringManager({ onClose }) {
       for (const t of templates) {
         const d = drafts[t.id]
         if (isDirty(t, d)) {
-          await updateTemplate(t.id, {
+          if (!await updateTemplate(t.id, {
             dayOfMonth: d.dayOfMonth,
             type: d.type,
             amount: toInt(d.amount),
@@ -83,7 +83,7 @@ export default function RecurringManager({ onClose }) {
             description: d.description,
             active: d.active,
             skipMonths: d.skipMonths || [],
-          })
+          })) return
         }
       }
       setJustSaved(true)

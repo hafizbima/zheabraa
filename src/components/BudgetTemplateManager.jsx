@@ -20,8 +20,7 @@ export default function BudgetTemplateManager({ onClose }) {
     if (!name.trim() || categories.length === 0) return
     setSaving(true)
     try {
-      await saveBudgetTemplate(name)
-      setName('')
+      if (await saveBudgetTemplate(name)) setName('')
     } finally {
       setSaving(false)
     }

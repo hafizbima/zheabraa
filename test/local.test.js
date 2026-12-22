@@ -22,6 +22,47 @@ beforeEach(() => {
   local.reset()
 })
 
+describe('financial persistence', () => {
+  it('preserves categories, transactions and budget templates after signing in again', async () => {
+    const user = 'persist@example.invalid'
+    await local.signIn(user, '123456')
+    const initial = await local.loadAll(user)
+    await local.setTransaction(user, curMonth, { id: 'persist-tx', date: `${curMonth}-01`, type: 'income', amount: 50000 })
+    await local.addBudgetTemplate(user, { id: 'persist-template', name: 'Budget' })
+    await local.signOut()
+    await local.signIn(user, '123456')
+    const data = await local.loadAll(user)
+    expect(data.months[curMonth].categories).toEqual(initial.months[curMonth].categories)
+    expect(data.months[curMonth].transactions.some((t) => t.id === 'persist-tx')).toBe(true)
+    expect(data.budgetTemplates.some((t) => t.id === 'persist-template')).toBe(true)
+  })
+
+  it('withdraws from saved funds and unused budget exactly once, rejecting an overdraw', async () => {
+    const user = 'goals@example.invalid'
+    await local.signIn(user, '123456')
+    const data = await local.loadAll(user)
+    const cat = { id: 'goal-a', name: 'Goal', savedAmount: 40000, budgetAmount: 60000, goalAmount: 200000 }
+    await local.setCategory(user, curMonth, cat)
+    const tx = { id: 'withdraw-a', date: `${curMonth}-01`, type: 'expense', goalType: 'withdraw', amount: 100000, categoryId: cat.id, walletId: data.wallets[0].id }
+    await local.saveGoalTransaction(user, curMonth, tx)
+    await local.saveGoalTransaction(user, curMonth, tx)
+    await expect(local.saveGoalTransaction(user, curMonth, { ...tx, id: 'overdraw', amount: 1 })).rejects.toThrow('Saldo tabungan')
+    const month = (await local.loadAll(user)).months[curMonth]
+    expect(month.categories.find((c) => c.id === cat.id)).toMatchObject({ savedAmount: 0, budgetAmount: 0 })
+    expect(month.transactions.filter((t) => t.id === tx.id)).toEqual([expect.objectContaining({ fromSavedAmount: 40000 })])
+  })
+  it('reallocates a budget without losing money on an invalid operation', async () => {
+    await local.signIn('budget@example.invalid', '123456')
+    await local.setCategory('u', curMonth, { id: 'source', name: 'Source', budgetAmount: 100 })
+    await local.setCategory('u', curMonth, { id: 'destination', name: 'Destination', budgetAmount: 20 })
+    await local.reallocateBudget('u', curMonth, 'source', 'destination', 40)
+    await expect(local.reallocateBudget('u', curMonth, 'source', 'destination', 100)).rejects.toThrow()
+    const categories = (await local.loadAll('u')).months[curMonth].categories
+    expect(categories.find(c=>c.id==='source').budgetAmount).toBe(60)
+    expect(categories.find(c=>c.id==='destination').budgetAmount).toBe(60)
+  })
+})
+
 describe('recurring templates (local backend)', () => {
   it('generates recurring expense transactions for current and future months', async () => {
     const day = Math.min(28, Math.max(1, todayDay))
@@ -41,8 +82,8 @@ describe('recurring templates (local backend)', () => {
 
     const cur = getDetail(curMonth).transactions
     const next = getDetail(nextMonth).transactions
-    const a = cur.find((t) => t.id === `recur-t1-${curMonth}-${String(day).padStart(2, '0')}`)
-    const s = next.find((t) => t.id === `recur-t1-${nextMonth}-${String(day).padStart(2, '0')}`)
+    const a = cur.find((t) => t.id === `recur-t1-${curMonth}`)
+    const s = next.find((t) => t.id === `recur-t1-${nextMonth}`)
     expect(a).toBeTruthy()
     expect(a.amount).toBe(50000)
     expect(a.type).toBe('expense')
@@ -92,7 +133,7 @@ describe('recurring templates (local backend)', () => {
     await local.applyRecurring('u1', nextMonth)
 
     const txs = getDetail(nextMonth).transactions
-    expect(txs.filter((t) => t.id === `recur-t1-${nextMonth}-10`)).toHaveLength(1)
+    expect(txs.filter((t) => t.id === `recur-t1-${nextMonth}`)).toHaveLength(1)
   })
 
   it('generates recurring for existing months when subscribed (not only at creation)', async () => {
@@ -113,7 +154,7 @@ describe('recurring templates (local backend)', () => {
     })
     unsub()
 
-    const rec = detail.transactions.find((t) => t.id === `recur-t1-${curMonth}-${String(day).padStart(2, '0')}`)
+    const rec = detail.transactions.find((t) => t.id === `recur-t1-${curMonth}`)
     expect(rec).toBeTruthy()
     expect(rec.amount).toBe(40000)
   })
@@ -160,7 +201,7 @@ describe('recurring templates (local backend)', () => {
 
     await local.setTransaction('u1', nextMonth, {
       id: 'paid-bill',
-      date: `${nextMonth}-10`,
+      date: `${nextMonth}`,
       type: 'expense',
       amount: 100000,
       categoryId: null,
@@ -188,7 +229,7 @@ describe('recurring templates (local backend)', () => {
     })
     await local.applyRecurring('u1', nextMonth)
     const txs = getDetail(nextMonth).transactions
-    const t = txs.find((x) => x.id === `recur-t-tr-${nextMonth}-10`)
+    const t = txs.find((x) => x.id === `recur-t-tr-${nextMonth}`)
     expect(t).toBeTruthy()
     expect(t.type).toBe('transfer')
     expect(t.walletId).toBe('w1')

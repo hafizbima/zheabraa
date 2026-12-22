@@ -50,8 +50,9 @@ export default function TransferForm({ monthId, onClose }) {
     setToId(fromId)
   }
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e?.preventDefault?.()
+    if (formStatus === 'submitting') return
     if (amt <= 0) return showError('Nominal harus lebih dari 0')
     if (!date) return showError('Tanggal wajib diisi')
     if (!fromId) return showError('Pilih dompet asal')
@@ -59,7 +60,7 @@ export default function TransferForm({ monthId, onClose }) {
     if (fromId === toId) return showError('Dompet asal dan tujuan tidak boleh sama')
 
     setFormStatus('submitting')
-    addTransaction(monthId, {
+    const ok = await addTransaction(monthId, {
       date,
       type: 'transfer',
       amount: amt,
@@ -68,6 +69,7 @@ export default function TransferForm({ monthId, onClose }) {
       toWalletId: toId,
       description: description.trim() || 'Transfer Antar Dompet',
     })
+    if (!ok) return showError('Transfer belum tersimpan. Coba lagi.')
     haptic.success()
     onClose()
   }

@@ -68,7 +68,7 @@ export default function AddPocketModal({ onClose, onAdd, initialType = 'expense'
     if (!name.trim() || submitting) return
     setSubmitting(true)
     try {
-      await onAdd({
+      const ok = await onAdd({
         name: name.trim(),
         budgetAmount: pocketType === 'expense' ? toInt(budget) : 0,
         color,
@@ -77,6 +77,7 @@ export default function AddPocketModal({ onClose, onAdd, initialType = 'expense'
         ...(pocketType === 'saving' ? { walletId: walletId || null, pocketType: 'saving' } : {}),
         ...(targetMode === 'existing' && existingPocketId ? { existingPocketId } : {}),
       })
+      if (ok === false) return
       haptic.success()
       onClose()
     } finally {

@@ -74,8 +74,9 @@ export default function TransactionForm({ monthId, transaction, prefill, onClose
     }
   }
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e?.preventDefault?.()
+    if (formStatus === 'submitting') return
     const amt = toInt(amount)
     if (amt <= 0) return showError('Nominal harus lebih dari 0')
     if (!date) return showError('Tanggal wajib diisi')
@@ -110,8 +111,8 @@ export default function TransactionForm({ monthId, transaction, prefill, onClose
       description: description.trim() || (isIncome ? 'Pemasukan' : isFree ? 'Uang Bebas' : ''),
     }
 
-    if (transaction) updateTransaction(monthId, transaction.id, payload)
-    else addTransaction(monthId, payload)
+    const ok = transaction ? await updateTransaction(monthId, transaction.id, payload) : await addTransaction(monthId, payload)
+    if (!ok) return showError('Transaksi belum tersimpan. Coba lagi.')
     haptic.success()
     onClose()
   }

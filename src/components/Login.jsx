@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useStore } from '../store/StoreContext.jsx'
 import { useRouter, Link } from '../lib/router.jsx'
 import { Icon } from './ui/Icon.jsx'
+import { privateMode } from '../lib/config.js'
 
 export default function Login() {
   const { login, signup, resetPassword, backendMode, user } = useStore()
@@ -122,7 +123,7 @@ export default function Login() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-[#f8fafc] px-4 py-8 dark:bg-[#0D1117]">
       {/* Tombol Navigasi Kembali ke Beranda */}
-      <div className="mb-4 w-full max-w-sm">
+      {!privateMode && <div className="mb-4 w-full max-w-sm">
         <Link
           href="/"
           className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 transition dark:text-slate-400 dark:hover:text-white"
@@ -133,7 +134,7 @@ export default function Login() {
           </svg>
           Kembali ke Beranda
         </Link>
-      </div>
+      </div>}
 
       <div className="w-full max-w-sm">
         <div className="mb-6 text-center text-slate-900 dark:text-white">
@@ -353,7 +354,7 @@ export default function Login() {
                 </p>
               ) : (
                 <>
-                  <p className="mt-4 text-center text-xs text-slate-600 dark:text-slate-400">
+                  {!privateMode && <p className="mt-4 text-center text-xs text-slate-600 dark:text-slate-400">
                     {mode === 'login' ? 'Belum punya akun?' : 'Sudah punya akun?'}{' '}
                     <button
                       type="button"
@@ -362,7 +363,7 @@ export default function Login() {
                     >
                       {mode === 'login' ? 'Buat akun' : 'Masuk'}
                     </button>
-                  </p>
+                  </p>}
                   {mode === 'login' && (
                     <p className="mt-2 text-center text-xs text-slate-600 dark:text-slate-400">
                       <button
@@ -382,7 +383,7 @@ export default function Login() {
 
         <p className="mt-4 text-center text-xs text-slate-600 dark:text-slate-400">
           {backendMode === 'local'
-            ? 'Data tersimpan di perangkat ini (mode lokal).'
+            ? 'Mode demo lokal; tidak menyediakan autentikasi atau perlindungan data pribadi.'
             : 'Data tersinkron dengan akun Supabase Anda.'}
         </p>
       </div>

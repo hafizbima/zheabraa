@@ -115,6 +115,7 @@ export default function TransactionList({ onEditTx }) {
     setSubDialog((prev) => (prev ? { ...prev, stage: 'importing' } : null))
     let imported = 0
     let skipped = 0
+    let failed = 0
     const seen = new Set()
     try {
       for (const row of rows) {
@@ -133,7 +134,7 @@ export default function TransactionList({ onEditTx }) {
           continue
         }
         seen.add(key)
-        await addTransaction(currentMonthId, {
+        const ok = await addTransaction(currentMonthId, {
           date: row.date,
           type: row.type,
           amount: row.amount,
@@ -142,10 +143,11 @@ export default function TransactionList({ onEditTx }) {
           toWalletId: row.type === 'transfer' ? toWallet?.id || null : null,
           description: row.description,
         })
-        imported += 1
+        if (ok) imported += 1
+        else failed += 1
       }
       setSubDialog(null)
-      notify(`${imported} transaksi diimpor${skipped ? `, ${skipped} duplikat dilewati` : ''}`)
+      notify(`${imported} transaksi diimpor${skipped ? `, ${skipped} duplikat dilewati` : ''}${failed ? `, ${failed} gagal` : ''}`, failed ? 'error' : 'success')
     } finally {
       setSubDialog((prev) => (prev && prev.type === 'CSV_IMPORT' && prev.stage === 'importing' ? { ...prev, stage: 'preview' } : prev))
     }
@@ -400,8 +402,8 @@ export default function TransactionList({ onEditTx }) {
                         {isTransfer ? '⇄ ' : isInflow ? '+' : '−'}{formatRupiah(tx.amount)}
                       </p>
                       <div className="mt-1 flex justify-end gap-1">
-                        <button onClick={() => onEditTx(mId, tx)} className={btn.subtle}>Ubah</button>
-                        <button onClick={() => setConfirmId({ mId, id: tx.id })} className={btn.subtleDanger}>Hapus</button>
+                        {!isGoalDeposit(tx) && !isGoalWithdraw(tx) && <button onClick={() => onEditTx(mId, tx)} className={btn.subtle}>Ubah</button>}
+                        {!isGoalDeposit(tx) && !isGoalWithdraw(tx) && !tx.id.startsWith('recur-') && <button onClick={() => setSubDialog({ type: 'DELETE_CONFIRM', mId, id: tx.id })} className={btn.subtleDanger}>Hapus</button>}
                       </div>
                     </div>
                   </div>
@@ -456,20 +458,20 @@ export default function TransactionList({ onEditTx }) {
                         {isTransfer ? '⇄ ' : isInflow ? '+' : '−'}{formatRupiah(t.amount)}
                       </p>
                       <div className="mt-1 flex justify-end gap-1">
-                        <button
+                        {!isGoalDeposit(t) && !isGoalWithdraw(t) && <button
                           onClick={() => onEditTx(currentMonthId || t.date?.slice(0, 7), t)}
                           className={`${btn.subtle} min-h-[36px] min-w-[36px] sm:min-h-0 sm:min-w-0 px-2.5 py-1.5`}
                           aria-label={`Ubah transaksi ${t.description || catName(t)}`}
                         >
                           Ubah
-                        </button>
-                        <button
+                        </button>}
+                        {!isGoalDeposit(t) && !isGoalWithdraw(t) && !t.id.startsWith('recur-') && <button
                           onClick={() => setSubDialog({ type: 'DELETE_CONFIRM', mId: currentMonthId || t.date?.slice(0, 7), id: t.id })}
                           className={`${btn.subtleDanger} min-h-[36px] min-w-[36px] sm:min-h-0 sm:min-w-0 px-2.5 py-1.5`}
                           aria-label={`Hapus transaksi ${t.description || catName(t)}`}
                         >
                           Hapus
-                        </button>
+                        </button>}
                       </div>
                     </div>
                   </div>
@@ -497,11 +499,12 @@ export default function TransactionList({ onEditTx }) {
           title="Hapus transaksi"
           message="Transaksi ini akan dihapus permanen. Lanjutkan?"
           onCancel={() => setSubDialog(null)}
-          onConfirm={() => {
+          onConfirm={async () => {
             haptic.warning()
-            removeTransaction(subDialog.mId, subDialog.id)
-            notify('Transaksi berhasil dihapus')
-            setSubDialog(null)
+            if (await removeTransaction(subDialog.mId, subDialog.id)) {
+              notify('Transaksi berhasil dihapus')
+              setSubDialog(null)
+            }
           }}
         />
       )}

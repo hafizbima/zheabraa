@@ -1,5 +1,7 @@
 import { supabase } from '../../supabase/init.js'
 import { monthIdOf } from '../../lib/dates.js'
+import { recurringTransactions } from '../../lib/recurring.js'
+import { isGoalDeposit, isGoalWithdraw } from '../../lib/calc.js'
 import { createBlankMonth, defaultWallets } from '../defaults.js'
 
 function needClient() {
@@ -9,8 +11,8 @@ function needClient() {
 // --- row <-> shape mapping ---
 const WALLET_FIELDS = { name: 'name', color: 'color', openingBalance: 'opening_balance', order: 'sort_order', deleted: 'deleted' }
 const MONTH_FIELDS = { label: 'label', carryOver: 'carry_over', incomes: 'incomes', note: 'note', createdAt: 'created_at', carryOverWalletId: 'carry_over_wallet_id' }
-const CAT_FIELDS = { name: 'name', budgetAmount: 'budget_amount', goalAmount: 'goal_amount', savedAmount: 'saved_amount', goalDeadline: 'goal_deadline', color: 'color', key: 'key', order: 'sort_order' }
-const TX_FIELDS = { date: 'date', amount: 'amount', type: 'type', categoryId: 'category_id', walletId: 'wallet_id', toWalletId: 'to_wallet_id', recurringTemplateId: 'recurring_template_id', description: 'description', createdAt: 'created_at' }
+const CAT_FIELDS = { name: 'name', budgetAmount: 'budget_amount', goalAmount: 'goal_amount', savedAmount: 'saved_amount', goalDeadline: 'goal_deadline', color: 'color', key: 'key', order: 'sort_order', walletId: 'wallet_id', pocketType: 'pocket_type' }
+const TX_FIELDS = { date: 'date', amount: 'amount', type: 'type', categoryId: 'category_id', walletId: 'wallet_id', toWalletId: 'to_wallet_id', recurringTemplateId: 'recurring_template_id', description: 'description', createdAt: 'created_at', goalType: 'goal_type', fromSavedAmount: 'from_saved_amount' }
 const TEMPLATE_FIELDS = { dayOfMonth: 'day_of_month', type: 'type', amount: 'amount', categoryId: 'category_id', walletId: 'wallet_id', toWalletId: 'to_wallet_id', description: 'description', active: 'active', skipMonths: 'skip_months', createdAt: 'created_at' }
 
 function mapWallet(r) {
@@ -36,11 +38,11 @@ function mapMonth(r) {
   }
 }
 function mapCategory(r) {
-  return { id: r.id, name: r.name, budgetAmount: r.budget_amount, goalAmount: Number(r.goal_amount) || 0, savedAmount: Number(r.saved_amount) || 0, goalDeadline: r.goal_deadline || '', color: r.color, key: r.key || null, order: r.sort_order }
+  return { id: r.id, name: r.name, budgetAmount: r.budget_amount, goalAmount: Number(r.goal_amount) || 0, savedAmount: Number(r.saved_amount) || 0, goalDeadline: r.goal_deadline || '', color: r.color, key: r.key || null, order: r.sort_order, walletId: r.wallet_id || null, pocketType: r.pocket_type || null }
 }
 function mapTransaction(r) {
-  let goalType = undefined
-  if (r.description) {
+  let goalType = r.goal_type || undefined
+  if (!goalType && r.description) {
     if (
       r.description.includes('[goal-deposit]') ||
       r.description.startsWith('Menabung ke ') ||
@@ -66,6 +68,7 @@ function mapTransaction(r) {
     recurringTemplateId: r.recurring_template_id || null,
     description: r.description,
     goalType,
+    fromSavedAmount: r.from_saved_amount ?? undefined,
     createdAt: Number(r.created_at) || 0,
   }
 }
@@ -94,78 +97,6 @@ function isMissingTable(err) {
   return !!err && (err.code === 'PGRST205' || /Could not find the table/i.test(err.message || ''))
 }
 
-function getMissingCategoryCol(err) {
-  if (!err || err.code !== 'PGRST204') return null
-  const m = String(err.message || '').match(/Could not find the '([^']+)' column of 'categories'/i)
-  return m ? m[1] : null
-}
-
-const missingCategoryCols = new Set()
-
-function stripCategoryCols(r) {
-  if (!r || missingCategoryCols.size === 0) return r
-  let out = r
-  for (const col of missingCategoryCols) {
-    if (col in out) {
-      if (out === r) out = { ...r }
-      delete out[col]
-    }
-  }
-  return out
-}
-
-function stripKey(r) {
-  return stripCategoryCols(r)
-}
-
-async function withCategoryFallback(run) {
-  try {
-    return await run()
-  } catch (e) {
-    const missingCol = getMissingCategoryCol(e)
-    if (missingCol && !missingCategoryCols.has(missingCol)) {
-      missingCategoryCols.add(missingCol)
-      return await run()
-    }
-    throw e
-  }
-}
-
-const withKeyFallback = withCategoryFallback
-
-function getMissingMonthCol(err) {
-  if (!err || err.code !== 'PGRST204') return null
-  const m = String(err.message || '').match(/Could not find the '([^']+)' column of 'months'/i)
-  return m ? m[1] : null
-}
-
-const missingMonthCols = new Set()
-
-function stripMonthCols(r) {
-  if (!r || missingMonthCols.size === 0) return r
-  let out = r
-  for (const col of missingMonthCols) {
-    if (col in out) {
-      if (out === r) out = { ...r }
-      delete out[col]
-    }
-  }
-  return out
-}
-
-async function withMonthFallback(run) {
-  try {
-    return await run()
-  } catch (e) {
-    const missingCol = getMissingMonthCol(e)
-    if (missingCol && !missingMonthCols.has(missingCol)) {
-      missingMonthCols.add(missingCol)
-      return await run()
-    }
-    throw e
-  }
-}
-
 function mapTemplate(r) {
   return {
     id: r.id,
@@ -191,153 +122,47 @@ function mapBudgetTemplate(r) {
   }
 }
 
-function pad2(n) {
-  return String(n).padStart(2, '0')
-}
-
-async function applyRecurringForMonth(uid, mId) {
-  const { data: userWallets } = await supabase.from('wallets').select('id').eq('user_id', uid).order('sort_order', { ascending: true }).limit(1)
-  const defaultWalletId = userWallets?.[0]?.id || null
-  const { data, error } = await supabase
-    .from('recurring_templates')
-    .select('*')
-    .eq('user_id', uid)
-    .eq('active', true)
-  if (error) throw error
-  const now = new Date()
-  const curMonth = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`
-  const todayDay = now.getDate()
-  const txRows = []
-  for (const t of data || []) {
-    const day = Math.min(28, Math.max(1, t.day_of_month))
-    if (mId < curMonth) continue
-    if (mId === curMonth && day > todayDay) continue
-    if (Array.isArray(t.skip_months) && t.skip_months.includes(mId)) continue // bulan di-skip user
-    if (t.type === 'bill') continue // tagihan dibuat saat user menekan Bayar
-    if (t.type === 'income') {
-      txRows.push({
-        id: `recur-${t.id}-${mId}`,
-        user_id: uid,
-        month_id: mId,
-        date: `${mId}-01`,
-        amount: t.amount || 0,
-        type: 'income',
-        category_id: null,
-        wallet_id: t.wallet_id || defaultWalletId,
-        description: t.description || 'Pemasukan berulang',
-        created_at: Date.now(),
-      })
-      continue
-    }
-    if (t.type === 'transfer') {
-      txRows.push({
-        id: `recur-${t.id}-${mId}-${pad2(day)}`,
-        user_id: uid,
-        month_id: mId,
-        date: `${mId}-${pad2(day)}`,
-        amount: t.amount || 0,
-        type: 'transfer',
-        category_id: null,
-        wallet_id: t.wallet_id || defaultWalletId,
-        to_wallet_id: t.to_wallet_id || null,
-        description: t.description || 'Transfer berulang',
-        created_at: Date.now(),
-      })
-      continue
-    }
-    txRows.push({
-      id: `recur-${t.id}-${mId}-${pad2(day)}`,
-      user_id: uid,
-      month_id: mId,
-      date: `${mId}-${pad2(day)}`,
-      amount: t.amount || 0,
-      type: 'expense',
-      category_id: t.category_id || null,
-      wallet_id: t.wallet_id || defaultWalletId,
-      description: t.description || 'Transaksi berulang',
-      created_at: Date.now(),
-    })
-  }
-  let generated = false
-  if (txRows.length) {
-    const res = await supabase.from('transactions').upsert(txRows)
-    if (res.error) throw res.error
-    generated = true
-  }
-  return generated
-}
-
-const recurringGenerated = new Set()
-
-async function applyRecurringQuiet(uid, mId) {
-  const key = `${uid}|${mId}`
-  if (recurringGenerated.has(key)) return false
-  recurringGenerated.add(key)
-  try {
-    return await applyRecurringForMonth(uid, mId)
-  } catch (e) {
-    recurringGenerated.delete(key)
-    if (!isMissingTable(e)) console.error('applyRecurring', e)
-    return false
+// Fetch every row in bounded pages, with deterministic order.
+export async function fetchPages(query, pageSize = 500) {
+  const rows = []
+  while (true) {
+    const result = await query().range(rows.length, rows.length + pageSize - 1)
+    if (result.error) throw result.error
+    const page = result.data || []
+    rows.push(...page)
+    if (!page.length || (Number.isInteger(result.count) ? rows.length >= result.count : page.length < pageSize)) return rows
   }
 }
 
-export async function applyRecurring(uid, mId) {
-  needClient()
-  await applyRecurringForMonth(uid, mId)
-}
-
-// --- load all (tanpa realtime) ---
 export async function loadAll(uid) {
   needClient()
-  const [w, m, c, t, tpl, bt] = await Promise.all([
-    supabase.from('wallets').select('*').eq('user_id', uid).order('sort_order', { ascending: true }),
-    supabase.from('months').select('*').eq('user_id', uid),
-    supabase.from('categories').select('*').eq('user_id', uid),
-    supabase.from('transactions').select('*').eq('user_id', uid).order('created_at', { ascending: false }),
-    supabase.from('recurring_templates').select('*').eq('user_id', uid).order('day_of_month', { ascending: true }),
-    supabase.from('budget_templates').select('*').eq('user_id', uid).order('created_at', { ascending: true }),
-  ])
-  for (const r of [w, m, c, t]) if (r.error) throw r.error
-  if (tpl.error && !isMissingTable(tpl.error)) throw tpl.error
-  if (bt.error && !isMissingTable(bt.error)) throw bt.error
-
-  const wallets = (w.data || []).filter((x) => !x.deleted).map(mapWallet)
-  const months = {}
-  for (const r of m.data || []) {
-    const mm = mapMonth(r)
-    mm.categories = []
-    mm.transactions = []
-    months[r.id] = mm
+  const read = (table) => fetchPages(() => supabase.from(table).select('*', { count: 'exact' }).eq('user_id', uid).order('id'))
+  const [w, m, c, t, tpl, bt] = await Promise.all(['wallets', 'months', 'categories', 'transactions', 'recurring_templates', 'budget_templates'].map(read))
+  if (!w.length || !m.length) {
+    await ensureSeeded(uid)
+    return loadAll(uid)
   }
-  for (const r of c.data || []) {
-    const mm = months[r.month_id]
-    if (mm) mm.categories.push(mapCategory(r))
+  const wallets = w.filter((x) => !x.deleted).map(mapWallet).sort((a,b) => a.order - b.order)
+  const months = Object.fromEntries(m.map((r) => [r.id, { ...mapMonth(r), categories: [], transactions: [] }]))
+  for (const r of c) if (months[r.month_id]) months[r.month_id].categories.push(mapCategory(r))
+  for (const r of t) if (months[r.month_id]) months[r.month_id].transactions.push(mapTransaction(r))
+  const templates = tpl.map(mapTemplate).sort((a,b) => a.dayOfMonth - b.dayOfMonth)
+  const budgetTemplates = bt.map(mapBudgetTemplate).sort((a,b) => a.createdAt - b.createdAt)
+  const pending = Object.values(months).flatMap(month => recurringTransactions(month, templates, wallets, months).map(tx => ({ id: tx.id, user_id: uid, month_id: month.id, ...txRow(tx) })))
+  if (pending.length) {
+    throwIfError(await supabase.from('transactions').upsert(pending, { onConflict: 'id,user_id', ignoreDuplicates: true }))
+    // Reload committed rows, including a concurrent client's entries.
+    for (const m of Object.values(months)) m.transactions = []
+    for (const r of await read('transactions')) if (months[r.month_id]) months[r.month_id].transactions.push(mapTransaction(r))
   }
-  for (const r of t.data || []) {
-    const mm = months[r.month_id]
-    if (mm) mm.transactions.push(mapTransaction(r))
+  for (const month of Object.values(months)) {
+    month.categories.sort((a,b) => a.order - b.order)
+    month.transactions.sort((a,b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id))
   }
-
-  const templates = (tpl.data || []).map(mapTemplate)
-  const budgetTemplates = (bt.data || []).map(mapBudgetTemplate)
-
-  // jalankan recurring template di background agar tidak memblokir render awal
-  if (templates.length > 0) {
-    const now = new Date()
-    const curMonth = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`
-    for (const mId of Object.keys(months)) {
-      if (mId >= curMonth) applyRecurringQuiet(uid, mId).catch(console.error)
-    }
-  }
-
-  // Jika user baru (belum ada data), seed di background
-  if ((!w.data || w.data.length === 0) && (!m.data || m.data.length === 0)) {
-    ensureSeeded(uid).catch(console.error)
-  }
-
   return { wallets, months, templates, budgetTemplates }
 }
+
+export async function applyRecurring(uid) { await loadAll(uid) }
 
 // --- auth ---
 function mapUser(u) {
@@ -401,8 +226,6 @@ export async function resetPassword(email) {
 export async function ensureSeeded(uid) {
   needClient()
   const mId = monthIdOf(new Date())
-  const blank = createBlankMonth(mId)
-  const now = Date.now()
 
   const { count: walletCount, error: wErr } = await supabase
     .from('wallets')
@@ -430,121 +253,12 @@ export async function ensureSeeded(uid) {
     if (res.error) throw res.error
   }
 
-  if (monthCount === 0) {
-    const month = {
-      id: blank.id,
-      user_id: uid,
-      label: blank.label,
-      carry_over: 0,
-      incomes: blank.incomes,
-      created_at: blank.createdAt || now,
-    }
-    const categories = blank.categories.map((c) => ({
-      id: c.id,
-      user_id: uid,
-      month_id: mId,
-      name: c.name,
-      key: c.key || null,
-      budget_amount: c.budgetAmount,
-      saved_amount: c.savedAmount || 0,
-      color: c.color,
-      sort_order: c.order,
-    }))
-    const res = await supabase.from('months').upsert(month).select()
-    if (res.error) throw res.error
-    await withKeyFallback(async () => {
-      const res2 = await supabase.from('categories').upsert(categories.map(stripKey))
-      if (res2.error) throw res2.error
-    })
-    await applyRecurringQuiet(uid, mId)
-  }
+  if (monthCount === 0) await ensureMonth(uid, mId)
 }
 
 // --- subscriptions ---
 export function channelName(table, uid, scope = '') {
   return `gmm-${table}-${uid}${scope ? '-' + scope : ''}`
-}
-
-function onTableChange(uid, table, cb, scope = '') {
-  needClient()
-  let alive = true
-  const refresh = () => {
-    if (alive) cb()
-  }
-  refresh()
-  const channel = supabase
-    .channel(channelName(table, uid, scope))
-    .on('postgres_changes', { event: '*', schema: 'public', table, filter: `user_id=eq.${uid}` }, refresh)
-    .subscribe()
-  return () => {
-    alive = false
-    supabase.removeChannel(channel)
-  }
-}
-
-export function subscribeWallets(uid, cb) {
-  needClient()
-  const emit = async () => {
-    const data = await supabase
-      .from('wallets')
-      .select('*')
-      .eq('user_id', uid)
-      .order('sort_order', { ascending: true })
-    if (data.error) return console.error(data.error)
-    cb((data.data || []).filter((w) => !w.deleted).map(mapWallet))
-  }
-  const un = onTableChange(uid, 'wallets', emit)
-  return un
-}
-
-export function subscribeMonths(uid, cb) {
-  needClient()
-  const emit = async () => {
-    const data = await supabase.from('months').select('*').eq('user_id', uid)
-    if (data.error) return console.error(data.error)
-    cb((data.data || []).map(mapMonth))
-  }
-  return onTableChange(uid, 'months', emit)
-}
-
-export function subscribeMonthDetail(uid, mId, cb) {
-  needClient()
-  let alive = true
-  let cats = []
-  let txs = []
-  const emit = () => {
-    if (alive) cb({ categories: cats, transactions: txs })
-  }
-  const load = async () => {
-    const [c, t] = await Promise.all([
-      supabase.from('categories').select('*').eq('user_id', uid).eq('month_id', mId).order('sort_order', { ascending: true }),
-      supabase.from('transactions').select('*').eq('user_id', uid).eq('month_id', mId).order('created_at', { ascending: false }),
-    ])
-    if (!alive) return
-    if (c.error || t.error) return console.error(c.error || t.error)
-    cats = (c.data || []).map(mapCategory)
-    txs = (t.data || []).map(mapTransaction)
-    emit()
-    const generated = await applyRecurringQuiet(uid, mId)
-    if (generated && alive) {
-      const t2 = await supabase
-        .from('transactions')
-        .select('*')
-        .eq('user_id', uid)
-        .eq('month_id', mId)
-        .order('created_at', { ascending: false })
-      if (t2.error) return console.error(t2.error)
-      txs = (t2.data || []).map(mapTransaction)
-      emit()
-    }
-  }
-  const unC = onTableChange(uid, 'categories', load, mId)
-  const unT = onTableChange(uid, 'transactions', load, mId)
-  return () => {
-    alive = false
-    unC()
-    unT()
-  }
 }
 
 // --- wallets ---
@@ -557,7 +271,7 @@ export async function setWallet(uid, w) {
 export async function updateWallet(uid, id, patch) {
   needClient()
   return throwIfError(
-    await supabase.from('wallets').update(walletRow(patch)).eq('id', id).eq('user_id', uid),
+    await supabase.from('wallets').update(walletRow(patch)).eq('id', id).eq('user_id', uid).select('id').single(),
   )
 }
 export async function removeWallet(uid, id) {
@@ -576,112 +290,33 @@ export async function setMonth(uid, month) {
     ...(Array.isArray(month.carryOvers) && month.carryOvers.length > 0 ? [{ _carryOvers: month.carryOvers }] : []),
   ]
   const row = monthRow({ ...month, incomes: incomesToSave })
-  return await withMonthFallback(async () => {
-    return throwIfError(
-      await supabase.from('months').upsert(stripMonthCols({ id: month.id, user_id: uid, ...row })),
-    )
-  })
+  return throwIfError(await supabase.from('months').upsert({ id: month.id, user_id: uid, ...row }))
 }
 export async function ensureMonth(uid, mId) {
   needClient()
-  const existing = await supabase.from('months').select('id').eq('id', mId).eq('user_id', uid)
-  if (existing.error) throw existing.error
-  if (existing.data && existing.data.length) return
   const blank = createBlankMonth(mId)
-  let res
-  await withMonthFallback(async () => {
-    res = await supabase.from('months').upsert(stripMonthCols({
-      id: blank.id,
-      user_id: uid,
-      label: blank.label,
-      carry_over: 0,
-      incomes: blank.incomes,
-      created_at: blank.createdAt,
-    }))
-  })
-  if (res.error) throw res.error
-  const cats = blank.categories.map((c) => ({
-    id: c.id,
-    user_id: uid,
-    month_id: mId,
-    name: c.name,
-    key: c.key || null,
-    budget_amount: c.budgetAmount,
-    saved_amount: c.savedAmount || 0,
-    color: c.color,
-    sort_order: c.order,
-  }))
-  await withKeyFallback(async () => {
-    const res2 = await supabase.from('categories').upsert(cats.map(stripKey))
-    if (res2.error) throw res2.error
-  })
-  await applyRecurringQuiet(uid, mId)
+  return createNextMonth(uid, mId, 0, blank.categories, null, [])
 }
 export async function createNextMonth(uid, mId, carryOver, cats, carryOverWalletId, carryOvers) {
   needClient()
-  const existing = await supabase.from('months').select('id').eq('id', mId).eq('user_id', uid)
-  if (existing.error) throw existing.error
-  if (existing.data && existing.data.length) return
   const blank = createBlankMonth(mId)
   const finalWalletId = carryOverWalletId || null
-  const finalCarryOvers = Array.isArray(carryOvers) && carryOvers.length > 0
-    ? carryOvers
-    : (carryOver ? [{ walletId: finalWalletId, amount: carryOver }] : [])
-  const incomesToSave = [
-    ...(Array.isArray(blank.incomes) ? blank.incomes.filter((x) => !x?._carryOverWalletId && !x?._carryOvers) : []),
+  const finalCarryOvers = Array.isArray(carryOvers) && carryOvers.length ? carryOvers : (carryOver ? [{ walletId: finalWalletId, amount: carryOver }] : [])
+  const incomes = [
     ...(finalWalletId ? [{ _carryOverWalletId: finalWalletId }] : []),
-    ...(finalCarryOvers.length > 0 ? [{ _carryOvers: finalCarryOvers }] : []),
+    ...(finalCarryOvers.length ? [{ _carryOvers: finalCarryOvers }] : []),
   ]
-  let res
-  await withMonthFallback(async () => {
-    res = await supabase.from('months').upsert(stripMonthCols({
-      id: blank.id,
-      user_id: uid,
-      label: blank.label,
-      carry_over: carryOver || 0,
-      carry_over_wallet_id: finalWalletId,
-      incomes: incomesToSave,
-      created_at: blank.createdAt,
-    }))
-  })
-  if (res.error) throw res.error
-  const list = cats && cats.length ? cats : blank.categories
-  const rows = list.map((c) => ({
-    id: c.id,
-    user_id: uid,
-    month_id: mId,
-    name: c.name,
-    key: c.key || null,
-    budget_amount: c.budgetAmount || 0,
-    saved_amount: c.savedAmount || 0,
-    color: c.color,
-    sort_order: c.order || 0,
+  throwIfError(await supabase.rpc('zheabraa_create_month', {
+    p_month: { id: mId, label: blank.label, carry_over: carryOver || 0, carry_over_wallet_id: finalWalletId, incomes, created_at: blank.createdAt },
+    p_categories: (cats?.length ? cats : blank.categories).map(c => ({ id: c.id, ...categoryRow(c) })),
   }))
-  await withKeyFallback(async () => {
-    const res2 = await supabase.from('categories').upsert(rows.map(stripKey))
-    if (res2.error) throw res2.error
-  })
-  await applyRecurringQuiet(uid, mId)
 }
 
 // --- recurring templates ---
-export async function listTemplates(uid) {
-  needClient()
-  const { data, error } = await supabase
-    .from('recurring_templates')
-    .select('*')
-    .eq('user_id', uid)
-    .order('day_of_month', { ascending: true })
-  if (error) {
-    if (isMissingTable(error)) return []
-    throw error
-  }
-  return (data || []).map(mapTemplate)
-}
 export async function addTemplate(uid, t) {
   needClient()
   const res = await supabase.from('recurring_templates').upsert({ id: t.id, user_id: uid, ...templateRow(t) })
-  if (res.error && !isMissingTable(res.error)) throw res.error
+  if (res.error) throw res.error
   return res.data
 }
 export async function updateTemplate(uid, id, patch) {
@@ -691,26 +326,17 @@ export async function updateTemplate(uid, id, patch) {
     .update(templateRow(patch))
     .eq('id', id)
     .eq('user_id', uid)
-  if (res.error && !isMissingTable(res.error)) throw res.error
+  if (res.error) throw res.error
   return res.data
 }
 export async function removeTemplate(uid, id) {
   needClient()
   const res = await supabase.from('recurring_templates').delete().eq('id', id).eq('user_id', uid)
-  if (res.error && !isMissingTable(res.error)) throw res.error
+  if (res.error) throw res.error
   return res.data
 }
 
 // --- monthly budget templates ---
-export async function listBudgetTemplates(uid) {
-  needClient()
-  const res = await supabase.from('budget_templates').select('*').eq('user_id', uid).order('created_at', { ascending: true })
-  if (res.error) {
-    if (isMissingTable(res.error)) return []
-    throw res.error
-  }
-  return (res.data || []).map(mapBudgetTemplate)
-}
 export async function addBudgetTemplate(uid, template) {
   needClient()
   const res = await supabase.from('budget_templates').upsert({
@@ -720,40 +346,26 @@ export async function addBudgetTemplate(uid, template) {
     categories: template.categories || [],
     created_at: template.createdAt || Date.now(),
   })
-  if (res.error && !isMissingTable(res.error)) throw res.error
+  if (res.error) throw res.error
   return res.data
 }
 export async function removeBudgetTemplate(uid, id) {
   needClient()
   const res = await supabase.from('budget_templates').delete().eq('id', id).eq('user_id', uid)
-  if (res.error && !isMissingTable(res.error)) throw res.error
+  if (res.error) throw res.error
   return res.data
 }
 
 // --- categories ---
 export async function setCategory(uid, mId, cat) {
   needClient()
-  return withCategoryFallback(async () => {
-    const row = stripCategoryCols(categoryRow(cat))
-    return throwIfError(
-      await supabase.from('categories').upsert(stripCategoryCols({ id: cat.id, user_id: uid, month_id: mId, ...row })),
-    )
-  })
+  return throwIfError(await supabase.from('categories').upsert({ id: cat.id, user_id: uid, month_id: mId, ...categoryRow(cat) }))
 }
 export async function updateCategory(uid, mId, id, patch) {
   needClient()
-  return withCategoryFallback(async () => {
-    const row = stripCategoryCols(categoryRow(patch))
-    if (Object.keys(row).length === 0) return null
-    return throwIfError(
-      await supabase
-        .from('categories')
-        .update(row)
-        .eq('id', id)
-        .eq('user_id', uid)
-        .eq('month_id', mId),
-    )
-  })
+  const row = categoryRow(patch)
+  if (!Object.keys(row).length) return
+  return throwIfError(await supabase.from('categories').update(row).eq('id', id).eq('user_id', uid).eq('month_id', mId).select('id').single())
 }
 export async function removeCategory(uid, mId, id) {
   needClient()
@@ -770,7 +382,7 @@ export async function removeCategory(uid, mId, id) {
     .update({ category_id: null })
     .eq('category_id', id)
     .eq('user_id', uid)
-  if (movedTpl.error && !isMissingTable(movedTpl.error)) throw movedTpl.error
+  if (movedTpl.error) throw movedTpl.error
 
   return throwIfError(
     await supabase
@@ -803,7 +415,7 @@ export async function updateTransaction(uid, mId, id, patch) {
       .update(txRow(patch))
       .eq('id', id)
       .eq('user_id', uid)
-      .eq('month_id', mId),
+        .eq('month_id', mId).select('id').single(),
   )
 }
 export async function removeTransaction(uid, mId, id) {
@@ -814,29 +426,26 @@ export async function removeTransaction(uid, mId, id) {
       .delete()
       .eq('id', id)
       .eq('user_id', uid)
-      .eq('month_id', mId),
+        .eq('month_id', mId).select('id').single(),
   )
 }
 
 export async function moveTransaction(uid, mId, id, targetId, newTx) {
   needClient()
-  // lock per-bulan (fraction of second); supabase txn tidak ada, sequence dengan await
-  const { error: delErr } = await supabase
-    .from('transactions')
-    .delete()
-    .eq('id', id)
-    .eq('user_id', uid)
-    .eq('month_id', mId)
-  if (delErr) throw delErr
   await ensureMonth(uid, targetId)
-  const { error: insErr } = await supabase.from('transactions').upsert({
-    id: newTx.id,
-    user_id: uid,
-    month_id: targetId,
-    created_at: newTx.createdAt || Date.now(),
-    ...txRow(newTx),
-  })
-  if (insErr) throw insErr
+  return throwIfError(await supabase.from('transactions')
+    .update({ month_id: targetId, ...txRow(newTx) })
+    .eq('id', id).eq('user_id', uid).eq('month_id', mId).select('id').single())
+}
+
+export async function saveGoalTransaction(uid, mId, tx) {
+  needClient()
+  return throwIfError(await supabase.rpc('zheabraa_save_goal', { p_month: mId, p_id: tx.id, p_category: tx.categoryId, p_wallet: tx.walletId, p_amount: tx.amount, p_kind: tx.goalType, p_date: tx.date, p_description: tx.description, p_created_at: tx.createdAt }))
+}
+
+export async function reallocateBudget(uid, mId, fromId, toId, amount) {
+  needClient()
+  return throwIfError(await supabase.rpc('zheabraa_reallocate_budget', { p_month: mId, p_from: fromId, p_to: toId, p_amount: amount }))
 }
 
 export async function resetAll(uid) {
@@ -859,8 +468,20 @@ export async function resetAll(uid) {
   const t6 = await supabase.from('wallets').delete().eq('user_id', uid)
   if (t6.error && !isMissingTable(t6.error)) throw t6.error
 
-  recurringGenerated.clear()
   await ensureSeeded(uid)
+}
+
+export async function restoreAll(uid, data) {
+  needClient()
+  const payload = { wallets: data.wallets.map(w => ({ id: w.id, ...walletRow({ name: 'Dompet', color: '#3B82F6', openingBalance: 0, order: 0, ...w }) })), months: [], categories: [], transactions: [], templates: [], budgetTemplates: [] }
+  for (const [id, m] of Object.entries(data.months)) {
+    payload.months.push({ id, label: m.label || id, carry_over: m.carryOver || 0, carry_over_wallet_id: m.carryOverWalletId || null, note: m.note || '', created_at: m.createdAt || Date.now(), incomes: [...(m.incomes || []).filter(x => !x?._carryOverWalletId && !x?._carryOvers), ...(m.carryOvers?.length ? [{ _carryOvers: m.carryOvers }] : [])] })
+    for (const c of m.categories || []) payload.categories.push({ id: c.id, month_id: id, ...categoryRow({ budgetAmount: 0, goalAmount: 0, savedAmount: 0, color: '#8B5CF6', order: 0, ...c }) })
+    for (const t of m.transactions || []) payload.transactions.push({ id: t.id, month_id: id, ...txRow({ createdAt: Date.now(), description: '', ...t, goalType: t.goalType || (isGoalDeposit(t) ? 'deposit' : isGoalWithdraw(t) ? 'withdraw' : null) }) })
+  }
+  payload.templates = (data.templates || []).map(t => ({ id: t.id, ...templateRow({ dayOfMonth: 1, type: 'expense', active: true, skipMonths: [], description: '', createdAt: Date.now(), ...t }) }))
+  payload.budgetTemplates = (data.budgetTemplates || []).map(t => ({ id: t.id, name: t.name, categories: t.categories || [], created_at: t.createdAt || Date.now() }))
+  return throwIfError(await supabase.rpc('zheabraa_restore_backup', { p_data: payload }))
 }
 
 export default {
@@ -871,9 +492,7 @@ export default {
   signOut,
   ensureSeeded,
   resetAll,
-  subscribeWallets,
-  subscribeMonths,
-  subscribeMonthDetail,
+  restoreAll,
   loadAll,
   setWallet,
   updateWallet,
@@ -885,14 +504,14 @@ export default {
   updateCategory,
   removeCategory,
   setTransaction,
+  saveGoalTransaction,
+  reallocateBudget,
   updateTransaction,
   removeTransaction,
   moveTransaction,
-  listTemplates,
   addTemplate,
   updateTemplate,
   removeTemplate,
-  listBudgetTemplates,
   addBudgetTemplate,
   removeBudgetTemplate,
   applyRecurring,
