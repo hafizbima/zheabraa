@@ -4,7 +4,7 @@ import { useMonth } from './MonthContext.jsx'
 
 export { StoreProvider } from './providers.jsx'
 
-// backward-compatible hook — komponen tidak perlu diubah
+// backward-compatible hook agar komponen tidak perlu diubah
 export function useStore() {
   const auth = useAuth()
   const data = useData()

@@ -30,7 +30,7 @@ export default function PocketCard({ cat, txs, currentMonthId, onClick, onSave, 
           onClick?.(e)
         }
       }}
-      className="group block w-full cursor-pointer rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 text-left shadow-tactile-sm transition-[transform,box-shadow,border-color,background-color] duration-120 ease-out-expo hover:border-slate-300 hover:shadow-tactile active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/50 animate-in fade-in zoom-in-95 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 select-none"
+      className="group block w-full cursor-pointer rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 text-left transition-[transform,border-color,background-color] duration-120 ease-out-expo hover:border-slate-300 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 select-none"
     >
       {isFullCard ? (
         /* Card Penuh (Ber-target): Nama pocket di baris tersendiri di paling atas */
@@ -53,7 +53,7 @@ export default function PocketCard({ cat, txs, currentMonthId, onClick, onSave, 
                   e.stopPropagation()
                   onDelete(cat)
                 }}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 active:scale-95 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
+                className="flex h-11 w-11 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl text-slate-500 transition hover:bg-rose-50 hover:text-rose-600 active:scale-95 dark:text-slate-400 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
                 title="Hapus pocket"
                 aria-label={`Hapus pocket ${cat.name}`}
               >
@@ -154,7 +154,7 @@ export default function PocketCard({ cat, txs, currentMonthId, onClick, onSave, 
                   e.stopPropagation()
                   onDelete(cat)
                 }}
-                className="flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-xl text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 active:scale-95 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
+                className="flex h-11 w-11 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl text-slate-500 transition hover:bg-rose-50 hover:text-rose-600 active:scale-95 dark:text-slate-400 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
                 title="Hapus pocket"
                 aria-label={`Hapus pocket ${cat.name}`}
               >
@@ -204,7 +204,7 @@ export default function PocketCard({ cat, txs, currentMonthId, onClick, onSave, 
               </span>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
-              <span className="font-semibold tabular-nums text-teal-600 dark:text-teal-400">
+              <span className="font-semibold tabular-nums text-teal-700 dark:text-teal-400">
                 {goalPct}%
               </span>
               <button

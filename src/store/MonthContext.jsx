@@ -19,7 +19,7 @@ export function MonthProvider({ children }) {
   const [currentMonthId, setCurrentMonthId] = useState(() => monthIdOf(new Date()))
 
   const monthIds = Object.keys(months)
-  // ponytail: fallback ke bulan terbaru bila bulan kalender belum ada di data
+  // ponytail: fallback ke bulan terbaru bila bulan kalender belum ada; tinjau ulang bila pengguna perlu selalu membuka bulan kosong saat ini
   const activeMonthId = months[currentMonthId]
     ? currentMonthId
     : [...monthIds].sort().reverse()[0] || currentMonthId
@@ -112,7 +112,7 @@ export function MonthProvider({ children }) {
     [user, mutate],
   )
 
-  // --- incomes (transaksi type='income' — satu sumber kebenaran, masuk Riwayat) ---
+  // Incomes (transaksi type='income', satu sumber kebenaran, masuk Riwayat)
   const addIncome = useCallback(
     (mId, data) => {
       if (!user) return
@@ -421,7 +421,7 @@ export function MonthProvider({ children }) {
             else if (match) resolvedCatId = match.id
           }
           const newTx = { ...oldTx, ...patch, categoryId: resolvedCatId }
-          // ponytail: move 2 langkah diikat dalam satu helper (sequence, bukan txn DB)
+          // ponytail: move 2 langkah berurutan di client; upgrade ke RPC atomik bila ada insiden partial move di produksi
           return mutate(backend.moveTransaction(user.uid, mId, txId, targetId, newTx), 'Gagal menyimpan transaksi')
         }
       }

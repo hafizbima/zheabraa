@@ -6,7 +6,7 @@ import { formatRupiah, toInt, formatNumberInput } from '../lib/money.js'
 import { todayISO } from '../lib/dates.js'
 import { categoryLeft, isSavingCategory } from '../lib/calc.js'
 import { haptic } from '../lib/haptics.js'
-import { btn } from '../lib/buttons.js'
+import { btn, inputClass } from '../lib/buttons.js'
 
 export default function TransactionForm({ monthId, transaction, prefill, onClose }) {
   const { currentMonth: month, months, wallets, addTransaction, updateTransaction } = useStore()
@@ -48,8 +48,7 @@ export default function TransactionForm({ monthId, transaction, prefill, onClose
     : null
   const amt = toInt(amount)
   const overPocket = selectedCat && amt > 0 && amt > catSisa
-  const input =
-    'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-sans text-sm text-slate-900 shadow-tactile-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white'
+  const input = inputClass
 
   const clearError = () => {
     if (error || formStatus === 'error') {
@@ -212,7 +211,7 @@ export default function TransactionForm({ monthId, transaction, prefill, onClose
             autoFocus
           />
           {amount && toInt(amount) > 0 && (
-            <p className="mt-1 text-xs font-semibold tabular-nums text-teal-600 dark:text-teal-400">{formatRupiah(toInt(amount))}</p>
+            <p className="mt-1 text-xs font-semibold tabular-nums text-teal-700 dark:text-teal-400">{formatRupiah(toInt(amount))}</p>
           )}
         </div>
 

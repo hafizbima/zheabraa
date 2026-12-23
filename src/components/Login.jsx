@@ -148,7 +148,7 @@ export default function Login() {
             Sistem pocket budgeting untuk keuangan pribadimu
           </p>
           {backendMode === 'local' && (
-            <span className="mt-2 inline-block rounded-full bg-slate-200/80 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+            <span className="mt-2 inline-block rounded-xl bg-slate-200/80 px-2.5 py-0.5 text-[10px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
               Mode lokal
             </span>
           )}
@@ -337,7 +337,7 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full min-h-[44px] rounded-xl bg-teal-600 py-3 font-sans text-sm font-semibold text-white shadow-tactile-sm transition hover:bg-teal-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-teal-500 dark:text-slate-950 dark:hover:bg-teal-400"
+                className="w-full min-h-[44px] rounded-xl bg-teal-700 py-3 font-sans text-sm font-semibold text-white shadow-tactile-sm transition hover:bg-teal-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-teal-500 dark:text-slate-950 dark:hover:bg-teal-400"
               >
                 {busy ? 'Memproses…' : mode === 'reset' ? 'Kirim Link Reset' : mode === 'login' ? 'Masuk' : 'Daftar'}
               </button>

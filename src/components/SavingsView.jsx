@@ -69,7 +69,7 @@ export default function SavingsView() {
       <section className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-5 shadow-tactile sm:p-6 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               Total Tabungan Terkumpul
             </p>
             <div className="mt-1 flex items-baseline gap-2">
@@ -83,7 +83,7 @@ export default function SavingsView() {
               )}
             </div>
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-              <span className="font-semibold text-teal-600 dark:text-teal-400">{summary.reachedCount}</span> dari{' '}
+              <span className="font-semibold text-teal-700 dark:text-teal-400">{summary.reachedCount}</span> dari{' '}
               <span className="font-medium text-slate-800 dark:text-slate-200">{summary.goals.length}</span> target tercapai
             </p>
           </div>
@@ -112,7 +112,7 @@ export default function SavingsView() {
                 setInitialExistingId('')
                 setAddGoalOpen(true)
               }}
-              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-transparent bg-slate-900 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-tactile-sm transition-[transform,background-color] duration-120 ease-out-expo active:scale-[0.97] hover:bg-slate-800 dark:bg-teal-600 dark:hover:bg-teal-500"
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-transparent bg-slate-900 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition-[transform,background-color] duration-120 ease-out-expo active:scale-[0.97] hover:bg-slate-800 dark:bg-teal-500 dark:text-slate-950 dark:hover:bg-teal-400"
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                 <line x1="12" y1="5" x2="12" y2="19" />
@@ -127,7 +127,7 @@ export default function SavingsView() {
         <div className="mt-5">
           <div className="flex justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
             <span>Progres Keseluruhan</span>
-            <span className="font-semibold tabular-nums text-teal-600 dark:text-teal-400">{summary.pct}%</span>
+            <span className="font-semibold tabular-nums text-teal-700 dark:text-teal-400">{summary.pct}%</span>
           </div>
           <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
             <div
@@ -152,7 +152,7 @@ export default function SavingsView() {
             }}
             className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-[transform,background-color,color] duration-120 ease-out-expo active:scale-[0.97] ${
               filter === 'all'
-                ? 'bg-slate-900 text-white shadow-sm dark:bg-teal-600'
+                ? 'bg-slate-900 text-white shadow-sm dark:bg-teal-500 dark:text-slate-950'
                 : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
             }`}
           >
@@ -166,7 +166,7 @@ export default function SavingsView() {
             }}
             className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-[transform,background-color,color] duration-120 ease-out-expo active:scale-[0.97] ${
               filter === 'active'
-                ? 'bg-slate-900 text-white shadow-sm dark:bg-teal-600'
+                ? 'bg-slate-900 text-white shadow-sm dark:bg-teal-500 dark:text-slate-950'
                 : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
             }`}
           >
@@ -180,7 +180,7 @@ export default function SavingsView() {
             }}
             className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-[transform,background-color,color] duration-120 ease-out-expo active:scale-[0.97] ${
               filter === 'done'
-                ? 'bg-slate-900 text-white shadow-sm dark:bg-teal-600'
+                ? 'bg-slate-900 text-white shadow-sm dark:bg-teal-500 dark:text-slate-950'
                 : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
             }`}
           >
@@ -192,7 +192,7 @@ export default function SavingsView() {
       {/* Goal Cards List / Empty State */}
       {filteredGoals.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-slate-200 bg-white/60 p-8 text-center dark:border-slate-800 dark:bg-slate-900/40">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-600 dark:bg-teal-950/50 dark:text-teal-400">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-700 dark:bg-teal-950/50 dark:text-teal-400">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="10" />
               <circle cx="12" cy="12" r="6" />
@@ -219,7 +219,7 @@ export default function SavingsView() {
                 setInitialExistingId('')
                 setAddGoalOpen(true)
               }}
-              className="mt-4 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-transparent bg-slate-900 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-tactile-sm transition-[transform,background-color] duration-120 ease-out-expo active:scale-[0.97] hover:bg-slate-800 dark:bg-teal-600 dark:hover:bg-teal-500"
+              className="mt-4 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-transparent bg-slate-900 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition-[transform,background-color] duration-120 ease-out-expo active:scale-[0.97] hover:bg-slate-800 dark:bg-teal-500 dark:text-slate-950 dark:hover:bg-teal-400"
             >
               + Buat Target Tabungan
             </button>

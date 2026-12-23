@@ -4,7 +4,7 @@ import DatePicker from './DatePicker.jsx'
 import { CATEGORY_COLORS } from '../lib/palette.js'
 import { toInt, formatNumberInput, formatRupiah } from '../lib/money.js'
 import { singleWalletBalance, walletBalance, allTransactions } from '../lib/calc.js'
-import { btn } from '../lib/buttons.js'
+import { btn, inputClass } from '../lib/buttons.js'
 import { haptic } from '../lib/haptics.js'
 import { useStore } from '../store/StoreContext.jsx'
 
@@ -49,8 +49,6 @@ export default function AddPocketModal({ onClose, onAdd, initialType = 'expense'
   const [submitting, setSubmitting] = useState(false)
   const submittingRef = useRef(false)
 
-  const inputClass =
-    'w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-tactile-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white'
 
   const handleSelectExistingPocket = (catId) => {
     setExistingPocketId(catId)
@@ -288,7 +286,7 @@ export default function AddPocketModal({ onClose, onAdd, initialType = 'expense'
               onChange={(e) => setBudget(formatNumberInput(e.target.value))}
             />
             {budget && toInt(budget) > 0 && (
-              <p className="mt-1 text-xs font-semibold tabular-nums text-teal-600 dark:text-teal-400">{formatRupiah(toInt(budget))}</p>
+              <p className="mt-1 text-xs font-semibold tabular-nums text-teal-700 dark:text-teal-400">{formatRupiah(toInt(budget))}</p>
             )}
             <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
               Uang akan dialokasikan tiap bulan dari Uang Bebas untuk belanja pos ini.
@@ -309,7 +307,7 @@ export default function AddPocketModal({ onClose, onAdd, initialType = 'expense'
                 onChange={(e) => setGoal(formatNumberInput(e.target.value))}
               />
               {goal && toInt(goal) > 0 && (
-                <p className="mt-1 text-xs font-semibold tabular-nums text-teal-600 dark:text-teal-400">{formatRupiah(toInt(goal))}</p>
+                <p className="mt-1 text-xs font-semibold tabular-nums text-teal-700 dark:text-teal-400">{formatRupiah(toInt(goal))}</p>
               )}
             </div>
             <div>

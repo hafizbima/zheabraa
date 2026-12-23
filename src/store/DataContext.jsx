@@ -75,7 +75,9 @@ export function DataProvider({ children }) {
       setBudgetTemplates(d.budgetTemplates || [])
       try {
         localStorage.setItem('gmm_cache_' + user.uid, JSON.stringify(d))
-      } catch {}
+      } catch {
+        // Cache lokal bersifat opsional (kuota penuh / private mode)
+      }
     } catch (e) {
       if (!isCurrent()) return
       // Jika jaringan gagal / offline, gunakan cache lokal bila ada
@@ -92,7 +94,9 @@ export function DataProvider({ children }) {
             return
           }
         }
-      } catch {}
+      } catch {
+        // Cache offline rusak atau tidak tersedia; lanjut tampilkan error jaringan
+      }
 
       const msg = String(e?.message || e?.code || '')
       if (msg.includes('PGRST303') || msg.includes('JWT issued at future')) {
@@ -116,7 +120,9 @@ export function DataProvider({ children }) {
     }
     try {
       localStorage.removeItem('gmm_cache_' + user.uid)
-    } catch {}
+    } catch {
+      // Abaikan bila localStorage tidak tersedia
+    }
     await refresh()
   }, [user, refresh])
 
@@ -166,7 +172,9 @@ export function DataProvider({ children }) {
           setWalletsReceived(true)
         }
       }
-    } catch {}
+    } catch {
+      // Cache lokal rusak atau tidak tersedia; sinkron ulang lewat refresh()
+    }
     refresh()
   }, [user, refresh])
 

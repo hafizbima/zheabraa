@@ -70,7 +70,7 @@ export default function SavingsDetailSheet({ goal, onClose, onDeposit, onWithdra
         <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-900/60 sm:p-5">
           <div className="flex items-baseline justify-between">
             <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 Terkumpul
               </p>
               <p className="mt-1 font-sans text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
@@ -78,7 +78,7 @@ export default function SavingsDetailSheet({ goal, onClose, onDeposit, onWithdra
               </p>
             </div>
             <div className="text-right">
-              <span className="font-sans text-xl font-bold tabular-nums text-teal-600 dark:text-teal-400">
+              <span className="font-sans text-xl font-bold tabular-nums text-teal-700 dark:text-teal-400">
                 {pct}%
               </span>
               {targetAmount > 0 && (
@@ -102,7 +102,7 @@ export default function SavingsDetailSheet({ goal, onClose, onDeposit, onWithdra
 
           {/* Milestones */}
           <div className="mt-4 border-t border-slate-200/70 pt-3 dark:border-slate-800">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
               Pencapaian Milestone
             </p>
             <div className="mt-2.5 grid grid-cols-4 gap-2">
@@ -114,13 +114,13 @@ export default function SavingsDetailSheet({ goal, onClose, onDeposit, onWithdra
                     className={`flex flex-col items-center justify-center rounded-xl border p-2 text-center transition-colors ${
                       reached
                         ? 'border-teal-200 bg-teal-50/60 text-teal-800 dark:border-teal-900 dark:bg-teal-950/40 dark:text-teal-300'
-                        : 'border-slate-200/80 bg-white text-slate-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-600'
+                        : 'border-slate-200/80 bg-white text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400'
                     }`}
                   >
                     <div
                       className={`flex h-6 w-6 items-center justify-center rounded-full ${
                         reached
-                          ? 'bg-teal-600 text-white dark:bg-teal-500'
+                          ? 'bg-teal-700 text-white dark:bg-teal-500 dark:text-slate-950'
                           : 'border border-slate-300 dark:border-slate-700'
                       }`}
                     >
@@ -154,7 +154,7 @@ export default function SavingsDetailSheet({ goal, onClose, onDeposit, onWithdra
 
         {/* Proyeksi & Rencana */}
         <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-tactile-sm dark:border-slate-800 dark:bg-slate-900">
-          <h4 className="font-sans text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <h4 className="font-sans text-xs font-semibold text-slate-500 dark:text-slate-400">
             Proyeksi & Jadwal
           </h4>
           <div className="mt-2.5 space-y-2 text-xs">
@@ -179,7 +179,7 @@ export default function SavingsDetailSheet({ goal, onClose, onDeposit, onWithdra
             {plan && !done && (
               <div className="flex items-center justify-between">
                 <span className="text-slate-600 dark:text-slate-400">Kebutuhan Bulanan:</span>
-                <span className="font-semibold tabular-nums text-teal-600 dark:text-teal-400">
+                <span className="font-semibold tabular-nums text-teal-700 dark:text-teal-400">
                   {formatRupiah(plan.monthlyAmount)} / bln
                 </span>
               </div>
@@ -198,7 +198,7 @@ export default function SavingsDetailSheet({ goal, onClose, onDeposit, onWithdra
               </p>
             )}
             {done && (
-              <p className="font-medium text-teal-600 dark:text-teal-400">
+              <p className="font-medium text-teal-700 dark:text-teal-400">
                 Selamat! Target tabungan ini sudah tercapai penuh.
               </p>
             )}
@@ -208,10 +208,10 @@ export default function SavingsDetailSheet({ goal, onClose, onDeposit, onWithdra
         {/* Riwayat Setor & Tarik */}
         <div>
           <div className="mb-2.5 flex items-center justify-between">
-            <h4 className="font-sans text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <h4 className="font-sans text-xs font-semibold text-slate-500 dark:text-slate-400">
               Riwayat Transaksi Tabungan
             </h4>
-            <span className="text-xs tabular-nums text-slate-400">{history.length} catatan</span>
+            <span className="text-xs tabular-nums text-slate-500 dark:text-slate-400">{history.length} catatan</span>
           </div>
 
           {history.length === 0 ? (
@@ -234,7 +234,7 @@ export default function SavingsDetailSheet({ goal, onClose, onDeposit, onWithdra
                       <div
                         className={`flex h-8 w-8 items-center justify-center rounded-lg ${
                           isDeposit
-                            ? 'bg-teal-50 text-teal-600 dark:bg-teal-950/50 dark:text-teal-400'
+                            ? 'bg-teal-50 text-teal-700 dark:bg-teal-950/50 dark:text-teal-400'
                             : 'bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400'
                         }`}
                       >
@@ -261,7 +261,7 @@ export default function SavingsDetailSheet({ goal, onClose, onDeposit, onWithdra
                     </div>
                     <span
                       className={`font-sans text-xs font-bold tabular-nums ${
-                        isDeposit ? 'text-teal-600 dark:text-teal-400' : 'text-slate-900 dark:text-slate-100'
+                        isDeposit ? 'text-teal-700 dark:text-teal-400' : 'text-slate-900 dark:text-slate-100'
                       }`}
                     >
                       {isDeposit ? '+' : '-'}{formatRupiah(item.amount)}

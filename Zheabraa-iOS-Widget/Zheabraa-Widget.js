@@ -146,7 +146,7 @@ function categorySpentTotal(transactions) {
 }
 
 // total uang tersisa bulan ini: carry pocket biasa + sisa uang bebas + seluruh tabungan
-// (tabungan tetap "uang kamu" — tidak hilang hanya karena dialokasikan ke target)
+// (tabungan tetap "uang kamu", tidak hilang hanya karena dialokasikan ke target)
 function isSavingCategory(c) {
   return Boolean(c && (c.goalAmount > 0 || c.savedAmount > 0 || c.pocketType === 'saving'))
 }

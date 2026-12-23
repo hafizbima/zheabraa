@@ -1,6 +1,6 @@
 export function formatRupiah(n) {
   const v = Math.round(Number(n) || 0)
-  return 'Rp ' + v.toLocaleString('id-ID')
+  return (v < 0 ? '-Rp ' : 'Rp ') + Math.abs(v).toLocaleString('id-ID')
 }
 
 export function formatNumber(n) {

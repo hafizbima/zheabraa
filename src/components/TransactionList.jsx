@@ -7,7 +7,7 @@ import { haptic } from '../lib/haptics.js'
 import Confirm from './Confirm.jsx'
 import Modal from './Modal.jsx'
 import { DateRangePicker } from './ui/DateRangePicker.jsx'
-import { btn } from '../lib/buttons.js'
+import { btn, inputClass } from '../lib/buttons.js'
 import { parseTransactionCSV, sanitizeCSVCell } from '../lib/csv.js'
 
 function downloadCSV(filename, rows) {
@@ -206,8 +206,7 @@ export default function TransactionList({ onEditTx }) {
     .filter((t) => t.type === 'refund' || isGoalWithdraw(t))
     .reduce((a, t) => a + (isGoalWithdraw(t) ? withdrawalWalletCredit(t) : t.amount), 0)
 
-  const input =
-    'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-tactile-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white'
+  const input = inputClass
 
   const displayedTxs = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount])
 
@@ -332,7 +331,7 @@ export default function TransactionList({ onEditTx }) {
             <span className="font-sans font-bold tabular-nums text-rose-600 dark:text-rose-400">{formatRupiah(spent)}</span> keluar
           </span>
           <span className="rounded-xl bg-teal-50 px-2.5 py-1 text-slate-600 dark:bg-teal-950/30 dark:text-slate-300">
-            <span className="font-sans font-bold tabular-nums text-teal-600 dark:text-teal-400">{formatRupiah(refunded)}</span> dana kembali
+            <span className="font-sans font-bold tabular-nums text-teal-700 dark:text-teal-400">{formatRupiah(refunded)}</span> dana kembali
           </span>
           <span className="rounded-xl bg-slate-100 px-2.5 py-1 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
             <span className="font-sans font-bold tabular-nums text-slate-900 dark:text-white">{filtered.length}</span> transaksi
@@ -378,7 +377,7 @@ export default function TransactionList({ onEditTx }) {
         </div>
       </section>
 
-      {/* Cari global — hasil dari semua bulan */}
+      {/* Cari global: hasil dari semua bulan */}
       {isGlobal && (
         <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-tactile-sm dark:border-slate-800 dark:bg-slate-900">
           <h3 className="font-sans text-base font-bold text-slate-900 dark:text-white">Hasil pencarian "{search.trim()}" (Semua Bulan)</h3>
@@ -403,7 +402,7 @@ export default function TransactionList({ onEditTx }) {
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className={`font-sans text-sm font-bold tabular-nums ${isTransfer ? 'text-indigo-600 dark:text-indigo-400' : isInflow ? 'text-teal-600 dark:text-teal-400' : 'text-slate-900 dark:text-white'}`}>
+                      <p className={`font-sans text-sm font-bold tabular-nums ${isTransfer ? 'text-indigo-600 dark:text-indigo-400' : isInflow ? 'text-teal-700 dark:text-teal-400' : 'text-slate-900 dark:text-white'}`}>
                         {isTransfer ? '⇄ ' : isInflow ? '+' : '−'}{formatRupiah(isGoalWithdraw(tx) ? withdrawalWalletCredit(tx) : tx.amount)}
                       </p>
                       {isGoalWithdraw(tx) && withdrawalWalletCredit(tx) !== tx.amount && (
@@ -462,7 +461,7 @@ export default function TransactionList({ onEditTx }) {
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className={`font-sans text-sm font-bold tabular-nums ${isTransfer ? 'text-indigo-600 dark:text-indigo-400' : isInflow ? 'text-teal-600 dark:text-teal-400' : 'text-slate-900 dark:text-white'}`}>
+                      <p className={`font-sans text-sm font-bold tabular-nums ${isTransfer ? 'text-indigo-600 dark:text-indigo-400' : isInflow ? 'text-teal-700 dark:text-teal-400' : 'text-slate-900 dark:text-white'}`}>
                         {isTransfer ? '⇄ ' : isInflow ? '+' : '−'}{formatRupiah(isGoalWithdraw(t) ? withdrawalWalletCredit(t) : t.amount)}
                       </p>
                       {isGoalWithdraw(t) && withdrawalWalletCredit(t) !== t.amount && (

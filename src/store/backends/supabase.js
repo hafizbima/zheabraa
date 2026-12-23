@@ -209,7 +209,9 @@ export async function signOut() {
           localStorage.removeItem(key)
         }
       }
-    } catch {}
+    } catch {
+      // Abaikan error storage browser agar signOut server tetap berjalan
+    }
   }
   const { error } = await supabase.auth.signOut()
   if (error) throw error

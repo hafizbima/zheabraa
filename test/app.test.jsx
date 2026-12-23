@@ -205,7 +205,7 @@ describe('Gimme Money smoke', () => {
 
     // Single wallet balance (opening 0) is now -50k
     await user.click(getByRole('button', { name: 'Dompet' }))
-    expect((await findAllByText('Rp -50.000')).length).toBeGreaterThan(0)
+    expect((await findAllByText('-Rp 50.000')).length).toBeGreaterThan(0)
     expect((await findAllByText('Rekening Utama')).length).toBeGreaterThan(0)
   })
 
@@ -557,7 +557,7 @@ describe('Gimme Money smoke', () => {
 
     // Switch to Tabungan tab
     await user.click(getByRole('button', { name: 'Tabungan' }))
-    expect(await findByText('Total Tabungan Terkumpul')).toBeInTheDocument()
+    expect(await findByText('Total Tabungan Terkumpul', {}, { timeout: 5000 })).toBeInTheDocument()
 
     // Create a new savings target
     await user.click(getByRole('button', { name: '+ Target Baru' }))

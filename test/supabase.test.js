@@ -1,5 +1,39 @@
-import { describe, it, expect } from 'vitest'
-import { channelName, fetchPages } from '../src/store/backends/supabase.js'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+
+const rpcMock = vi.fn()
+const eqMock = vi.fn()
+
+vi.mock('../src/supabase/init.js', () => ({
+  supabase: {
+    rpc: (...args) => rpcMock(...args),
+    from: () => ({
+      select: () => ({
+        eq: (...args) => eqMock(...args),
+      }),
+    }),
+  },
+}))
+
+const { channelName, fetchPages, resetAll } = await import('../src/store/backends/supabase.js')
+
+beforeEach(() => {
+  rpcMock.mockReset()
+  eqMock.mockReset()
+})
+
+it('resetAll calls zheabraa_reset_all RPC and propagates errors before re-seeding', async () => {
+  rpcMock.mockResolvedValueOnce({ data: null, error: { message: 'rpc failed' } })
+  await expect(resetAll('u1')).rejects.toEqual({ message: 'rpc failed' })
+  expect(rpcMock).toHaveBeenCalledWith('zheabraa_reset_all')
+  expect(eqMock).not.toHaveBeenCalled()
+
+  rpcMock.mockResolvedValueOnce({ data: null, error: null })
+  eqMock.mockResolvedValueOnce({ count: 1, error: null })
+  eqMock.mockResolvedValueOnce({ count: 1, error: null })
+  await resetAll('u1')
+  expect(rpcMock).toHaveBeenCalledTimes(2)
+  expect(eqMock).toHaveBeenCalledTimes(2)
+})
 
 it('fetches all result pages without dropping transactions', async () => {
   const rows = Array.from({ length: 1201 }, (_, id) => ({ id }))

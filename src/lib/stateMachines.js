@@ -1,7 +1,6 @@
 /**
- * Explicit State Machines for Gimme Money
- * Elevating UX (zero impossible states), DX (predictable actions), and AX (machine-readable contracts).
- * Zero external dependencies, 100% pure JavaScript & React compatible.
+ * Explicit state machines for Zheabraa.
+ * Zero external dependencies, pure JavaScript and React compatible.
  */
 
 import { useReducer, useMemo, useCallback } from 'react'
@@ -74,11 +73,7 @@ export function useMachine(machine, initialOverrides = {}) {
   return [state, send, matches]
 }
 
-/* ====================================================================
-   1. APP SHELL MODAL ORCHESTRATOR MACHINE
-   Eliminates the 7 disjointed boolean modal flags in App.jsx.
-   Guarantees that at most 1 primary modal can be active at any time.
-   ==================================================================== */
+// App shell modal orchestrator: guarantees at most 1 primary modal is active.
 
 export const MODAL_TYPES = Object.freeze({
   NONE: 'NONE',
@@ -144,11 +139,7 @@ export const modalMachine = createMachine({
   },
 })
 
-/* ====================================================================
-   2. DANGER ZONE RESET MULTI-STEP MACHINE
-   Governs the 2-stage irreversible data wipe in Header.jsx.
-   Stage 0 (Idle) -> Stage 1 (Warning dialog) -> Stage 2 (Type phrase) -> Wiping -> Idle
-   ==================================================================== */
+// Danger zone reset flow: Idle -> Warning -> Challenge -> Wiping -> Idle.
 
 export const RESET_STAGES = Object.freeze({
   IDLE: 'IDLE',
@@ -187,11 +178,7 @@ export const dangerResetMachine = createMachine({
   },
 })
 
-/* ====================================================================
-   3. ENTITY DRAFT & PERSISTENCE LIFECYCLE MACHINE
-   Used for complex draft & reorder entities (WalletManager, CategoryManager)
-   Pristine -> Dirty -> Saving -> Saved Flash -> Pristine
-   ==================================================================== */
+// Entity draft and persistence lifecycle for reorderable managers.
 
 export const ENTITY_LIFECYCLE = Object.freeze({
   PRISTINE: 'PRISTINE',

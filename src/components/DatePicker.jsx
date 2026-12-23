@@ -1,36 +1,16 @@
 import { useState, useMemo, useEffect } from 'react'
 import { todayISO, yesterdayISO, formatDateFull } from '../lib/dates.js'
 import { haptic } from '../lib/haptics.js'
-
-const MONTH_NAMES = [
-  'Januari',
-  'Februari',
-  'Maret',
-  'April',
-  'Mei',
-  'Juni',
-  'Juli',
-  'Agustus',
-  'September',
-  'Oktober',
-  'November',
-  'Desember',
-]
+import { MONTH_NAMES, parseDate, toISODate } from './ui/Calendar.jsx'
 
 const DAYS_HEADER = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']
 
 function parseISO(iso) {
-  if (!iso || typeof iso !== 'string') return new Date()
-  const [y, m, d] = iso.split('-').map(Number)
-  if (!y || !m || !d) return new Date()
-  return new Date(y, m - 1, d)
+  return parseDate(iso) || new Date()
 }
 
 function toISOString(year, monthZeroIndexed, day) {
-  const y = String(year).padStart(4, '0')
-  const m = String(monthZeroIndexed + 1).padStart(2, '0')
-  const d = String(day).padStart(2, '0')
-  return `${y}-${m}-${d}`
+  return toISODate(new Date(year, monthZeroIndexed, day))
 }
 
 function addFutureMonths(isoDate, count) {
@@ -189,21 +169,21 @@ export default function DatePicker({
             <button
               type="button"
               onClick={() => jumpFuture(3)}
-              className="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-200 active:scale-95 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition"
+              className="min-h-[44px] sm:min-h-[32px] rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-200 active:scale-95 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition"
             >
               +3 Bln
             </button>
             <button
               type="button"
               onClick={() => jumpFuture(6)}
-              className="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-200 active:scale-95 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition"
+              className="min-h-[44px] sm:min-h-[32px] rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-200 active:scale-95 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition"
             >
               +6 Bln
             </button>
             <button
               type="button"
               onClick={() => jumpFuture(12)}
-              className="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-200 active:scale-95 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition"
+              className="min-h-[44px] sm:min-h-[32px] rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-200 active:scale-95 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition"
             >
               +1 Thn
             </button>
@@ -215,7 +195,7 @@ export default function DatePicker({
                   onChange('')
                   closePopover()
                 }}
-                className="rounded-lg px-1.5 py-0.5 text-[11px] font-semibold text-rose-500 hover:text-rose-600 dark:text-rose-400 dark:hover:text-rose-300 transition"
+                className="min-h-[44px] sm:min-h-[32px] rounded-lg px-2 py-1 text-[11px] font-semibold text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 transition"
                 title="Hapus tanggal"
               >
                 Hapus
@@ -227,10 +207,10 @@ export default function DatePicker({
             <button
               type="button"
               onClick={jumpToToday}
-              className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition active:scale-95 ${
+              className={`min-h-[44px] sm:min-h-[32px] rounded-lg px-2.5 py-1 text-[11px] font-semibold transition active:scale-95 ${
                 isToday
-                  ? 'bg-teal-600 text-white shadow-tactile-sm'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                  ? 'bg-teal-700 text-white'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
               }`}
             >
               Hari Ini
@@ -238,10 +218,10 @@ export default function DatePicker({
             <button
               type="button"
               onClick={jumpToYesterday}
-              className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition active:scale-95 ${
+              className={`min-h-[44px] sm:min-h-[32px] rounded-lg px-2.5 py-1 text-[11px] font-semibold transition active:scale-95 ${
                 isYesterday
-                  ? 'bg-teal-600 text-white shadow-tactile-sm'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                  ? 'bg-teal-700 text-white'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
               }`}
             >
               Kemarin
@@ -283,17 +263,17 @@ export default function DatePicker({
               <line x1="3" y1="10" x2="21" y2="10" />
             </svg>
           </div>
-          <span className={`tabular-nums ${value ? 'font-semibold text-slate-900 dark:text-white' : 'font-normal text-slate-400 dark:text-slate-500'}`}>
+          <span className={`tabular-nums ${value ? 'font-semibold text-slate-900 dark:text-white' : 'font-normal text-slate-500 dark:text-slate-400'}`}>
             {value ? formatDateFull(value) : placeholder}
           </span>
           {isToday && (
-            <span className="rounded-full bg-teal-500/10 px-2 py-0.5 text-[10px] font-bold text-teal-700 dark:bg-teal-500/20 dark:text-teal-300">
+            <span className="rounded-xl bg-teal-500/10 px-2 py-0.5 text-[10px] font-bold text-teal-700 dark:bg-teal-500/20 dark:text-teal-300">
               Hari ini
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-1 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200">
+        <div className="flex items-center gap-1 text-slate-500 group-hover:text-slate-700 dark:text-slate-400 dark:group-hover:text-slate-200">
           <svg
             width="15"
             height="15"
@@ -322,13 +302,13 @@ export default function DatePicker({
 
       {/* Embedded Native Mobile Calendar */}
       {isOpen && (
-        <div className="mt-2 overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-4 shadow-tactile-sm animate-in fade-in zoom-in-95 duration-150 dark:border-slate-800 dark:bg-slate-900">
+        <div className="mt-2 overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-4 shadow-tactile-sm dark:border-slate-800 dark:bg-slate-900">
           {/* Calendar Header: Month/Year navigation */}
           <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
             <button
               type="button"
               onClick={prevMonth}
-              className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-600 transition hover:bg-slate-100 active:scale-95 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-xl text-slate-600 transition hover:bg-slate-100 active:scale-95 dark:text-slate-300 dark:hover:bg-slate-800"
               title="Bulan sebelumnya"
               aria-label="Bulan sebelumnya"
             >
@@ -353,7 +333,7 @@ export default function DatePicker({
             <button
               type="button"
               onClick={nextMonth}
-              className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-600 transition hover:bg-slate-100 active:scale-95 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-xl text-slate-600 transition hover:bg-slate-100 active:scale-95 dark:text-slate-300 dark:hover:bg-slate-800"
               title="Bulan berikutnya"
               aria-label="Bulan berikutnya"
             >
@@ -377,7 +357,7 @@ export default function DatePicker({
             {DAYS_HEADER.map((day) => (
               <span
                 key={day}
-                className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 py-1"
+                className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 py-1"
               >
                 {day}
               </span>
@@ -393,14 +373,14 @@ export default function DatePicker({
                   key={`${iso}-${idx}`}
                   type="button"
                   onClick={() => selectDate(iso)}
-                  className={`flex h-9 sm:h-10 w-full items-center justify-center rounded-xl text-xs sm:text-sm font-medium tabular-nums transition-[transform,background-color,color] duration-120 ease-out-expo select-none ${
+                  className={`flex h-11 sm:h-10 w-full items-center justify-center rounded-xl text-xs sm:text-sm font-medium tabular-nums transition-[transform,background-color,color] duration-120 ease-out-expo select-none ${
                     isSelected
-                      ? 'bg-teal-600 font-bold text-white shadow-tactile-sm'
+                      ? 'bg-teal-700 font-bold text-white'
                       : cellIsToday
-                        ? 'border border-teal-500/70 bg-teal-50 font-bold text-teal-700 dark:border-teal-500/70 dark:bg-teal-950/40 dark:text-teal-300'
+                        ? 'border border-teal-500/70 bg-teal-50 font-bold text-teal-800 dark:border-teal-500/70 dark:bg-teal-950/40 dark:text-teal-300'
                         : isCurrentMonth
                           ? 'text-slate-800 hover:bg-slate-100 active:scale-[0.97] dark:text-slate-200 dark:hover:bg-slate-800'
-                          : 'text-slate-300 hover:text-slate-500 dark:text-slate-600 dark:hover:text-slate-400'
+                          : 'text-slate-500/75 hover:text-slate-700 dark:text-slate-400/70 dark:hover:text-slate-200'
                   }`}
                   aria-label={`${day} ${MONTH_NAMES[viewMonth]} ${viewYear}`}
                 >
@@ -416,7 +396,7 @@ export default function DatePicker({
               <button
                 type="button"
                 onClick={jumpToToday}
-                className="text-xs font-semibold text-teal-600 hover:text-teal-700 dark:text-teal-400 dark:hover:text-teal-300 transition"
+                className="min-h-[44px] sm:min-h-[32px] text-xs font-semibold text-teal-700 hover:text-teal-800 dark:text-teal-400 dark:hover:text-teal-300 transition"
               >
                 Hari Ini
               </button>
@@ -428,7 +408,7 @@ export default function DatePicker({
                     onChange('')
                     closePopover()
                   }}
-                  className="text-xs font-semibold text-rose-500 hover:text-rose-600 dark:text-rose-400 transition"
+                  className="min-h-[44px] sm:min-h-[32px] text-xs font-semibold text-rose-600 hover:text-rose-700 dark:text-rose-400 transition"
                 >
                   Kosongkan
                 </button>
@@ -437,7 +417,7 @@ export default function DatePicker({
             <button
               type="button"
               onClick={closePopover}
-              className="rounded-lg bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-200 active:scale-95 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition"
+              className="min-h-[44px] sm:min-h-[32px] rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-200 active:scale-95 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition"
             >
               Tutup
             </button>

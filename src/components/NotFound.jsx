@@ -8,11 +8,11 @@ export default function NotFound() {
           <img src="/logo.png" alt="Logo Zheabraa" className="h-full w-full rounded-xl object-cover" />
         </div>
         
-        <span className="inline-block rounded-full bg-[#dceeff] px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#0f1b3d] dark:bg-teal-950/60 dark:text-teal-300">
+        <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
           Kode 404
-        </span>
+        </p>
 
-        <h1 className="mt-4 font-sans text-2xl font-extrabold tracking-tight sm:text-3xl text-slate-900 dark:text-white">
+        <h1 className="mt-2 font-sans text-2xl font-extrabold tracking-tight sm:text-3xl text-slate-900 dark:text-white">
           Halaman Tidak Ditemukan
         </h1>
         

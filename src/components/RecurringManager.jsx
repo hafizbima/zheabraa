@@ -3,7 +3,7 @@ import Modal from './Modal.jsx'
 import Confirm from './Confirm.jsx'
 import { useStore } from '../store/StoreContext.jsx'
 import { formatRupiah, toInt, formatNumberInput } from '../lib/money.js'
-import { btn } from '../lib/buttons.js'
+import { btn, inputClass } from '../lib/buttons.js'
 import EmptyState from './EmptyState.jsx'
 
 const TYPES = [
@@ -36,8 +36,7 @@ export default function RecurringManager({ onClose }) {
   }
 
   const cats = month?.categories || []
-  const input =
-    'w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-tactile-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white'
+  const input = inputClass
 
   useEffect(() => {
     setDrafts((prev) => {
@@ -139,7 +138,7 @@ export default function RecurringManager({ onClose }) {
       wide
       footer={
         <div className="flex items-center justify-between gap-3">
-          <p className="text-xs text-slate-400">Template dipakai otomatis tiap bulan pada tanggal yang ditentukan.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Template dipakai otomatis tiap bulan pada tanggal yang ditentukan.</p>
           <button
             onClick={saveAll}
             disabled={saving || dirtyCount === 0}
@@ -302,7 +301,7 @@ export default function RecurringManager({ onClose }) {
                     type="button"
                     onClick={() => updateDraft(t.id, { type: tk.key })}
                     className={`px-2.5 py-1.5 text-xs font-semibold ${
-                      (d.type || 'expense') === tk.key ? 'bg-slate-900 text-white dark:bg-teal-600 dark:text-white' : 'bg-white text-slate-500 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700'
+                      (d.type || 'expense') === tk.key ? 'bg-slate-900 text-white dark:bg-teal-500 dark:text-slate-950' : 'bg-white text-slate-500 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700'
                     }`}
                   >
                     {tk.label}

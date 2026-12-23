@@ -18,7 +18,7 @@ import {
 } from '../lib/calc.js'
 import DonutChart from './DonutChart.jsx'
 import EmptyState from './EmptyState.jsx'
-import { btn } from '../lib/buttons.js'
+import { btn, inputClass } from '../lib/buttons.js'
 import { buildSpendingInsights } from '../lib/insights.js'
 import FinanceOutlook from './FinanceOutlook.jsx'
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
@@ -158,8 +158,7 @@ export default function Stats() {
     return { key: gran, rows }
   }, [gran, ranged, months, data.rows])
 
-  const input =
-    'rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-tactile-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white'
+  const input = inputClass.replace('w-full ', '')
 
   // perbandingan bulan terakhir vs bulan sebelumnya (butuh minimal 2 bulan)
   const compare = (() => {
@@ -238,7 +237,7 @@ export default function Stats() {
       <section className="grid grid-cols-2 gap-3.5">
         <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-tactile-sm transition hover:shadow-tactile dark:border-slate-800 dark:bg-slate-900">
           <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">Total Pemasukan</p>
-          <p className="mt-1 font-sans text-lg font-bold tabular-nums text-teal-600 dark:text-teal-400">{formatRupiah(animIncome)}</p>
+          <p className="mt-1 font-sans text-lg font-bold tabular-nums text-teal-700 dark:text-teal-400">{formatRupiah(animIncome)}</p>
         </div>
         <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-tactile-sm transition hover:shadow-tactile dark:border-slate-800 dark:bg-slate-900">
           <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">Total Dialokasikan</p>
@@ -273,13 +272,13 @@ export default function Stats() {
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{it.label}</span>
                     {diff !== 0 && (
-                      <span className={`text-[10px] font-semibold tabular-nums ${good ? 'text-teal-600 dark:text-teal-400' : 'text-rose-500 dark:text-rose-400'}`}>
+                      <span className={`text-[10px] font-semibold tabular-nums ${good ? 'text-teal-700 dark:text-teal-400' : 'text-rose-600 dark:text-rose-400'}`}>
                         {up ? '▲' : '▼'} {formatRupiah(Math.abs(diff))}
                       </span>
                     )}
                   </div>
                   <p className="mt-1 font-sans text-sm font-bold text-slate-900 dark:text-white">{formatRupiah(it.cur)}</p>
-                  <p className="text-[10px] text-slate-400">bulan lalu: {formatRupiah(it.prev)}</p>
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400">bulan lalu: {formatRupiah(it.prev)}</p>
                 </div>
               )
             })}
@@ -344,7 +343,7 @@ export default function Stats() {
                         {w.name}
                       </span>
                     </td>
-                    <td className="py-3 pr-3 text-right font-sans font-medium tabular-nums text-teal-600 dark:text-teal-400">{formatRupiah(w.in)}</td>
+                    <td className="py-3 pr-3 text-right font-sans font-medium tabular-nums text-teal-700 dark:text-teal-400">{formatRupiah(w.in)}</td>
                     <td className="py-3 pr-3 text-right font-sans font-medium tabular-nums text-rose-500">{formatRupiah(w.out)}</td>
                     <td className={`py-3 pr-3 text-right font-sans font-medium tabular-nums ${w.net < 0 ? 'text-rose-500' : 'text-slate-900 dark:text-white'}`}>
                       {formatRupiah(w.net)}
@@ -434,7 +433,7 @@ export default function Stats() {
                 <tr key={r.mId} className="border-t border-slate-100 dark:border-slate-800/80">
                   <td className="py-3 pr-3 font-medium text-slate-900 dark:text-white">{r.label}</td>
                   <td className="py-3 pr-3 text-right font-sans text-slate-900 dark:text-white">{formatRupiah(r.income)}</td>
-                  <td className="py-3 pr-3 text-right font-sans text-teal-600 dark:text-teal-400">{formatRupiah(r.allocated)}</td>
+                  <td className="py-3 pr-3 text-right font-sans text-teal-700 dark:text-teal-400">{formatRupiah(r.allocated)}</td>
                   <td className="py-3 pr-3 text-right font-sans text-slate-900 dark:text-white">{formatRupiah(r.spent)}</td>
                   <td className={`py-3 text-right font-sans font-bold ${r.left < 0 ? 'text-rose-500' : 'text-slate-900 dark:text-white'}`}>
                     {formatRupiah(r.left)}
@@ -451,7 +450,7 @@ export default function Stats() {
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-[11px] text-slate-400">
+        <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
           Pemasukan tidak termasuk carry-over. Sisa mencakup uang bebas, sisa pocket, dan tabungan; ringkasan menampilkan sisa bulan terakhir dalam rentang.
         </p>
       </section>

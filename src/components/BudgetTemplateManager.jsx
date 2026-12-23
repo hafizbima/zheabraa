@@ -4,7 +4,7 @@ import Confirm from './Confirm.jsx'
 import EmptyState from './EmptyState.jsx'
 import { useStore } from '../store/StoreContext.jsx'
 import { formatRupiah } from '../lib/money.js'
-import { btn } from '../lib/buttons.js'
+import { btn, inputClass } from '../lib/buttons.js'
 
 export default function BudgetTemplateManager({ onClose }) {
   const { currentMonth, budgetTemplates, saveBudgetTemplate, removeBudgetTemplate, startNewMonth } = useStore()
@@ -12,8 +12,7 @@ export default function BudgetTemplateManager({ onClose }) {
   const [saving, setSaving] = useState(false)
   const [confirmId, setConfirmId] = useState(null)
   const categories = currentMonth?.categories || []
-  const input =
-    'w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-tactile-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white'
+  const input = inputClass
 
   const save = async (e) => {
     e.preventDefault()

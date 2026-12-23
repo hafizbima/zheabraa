@@ -27,7 +27,7 @@ import Confirm from './Confirm.jsx'
 import AddPocketModal from './AddPocketModal.jsx'
 import DashboardWallets from './DashboardWallets.jsx'
 import DashboardRecurring from './DashboardRecurring.jsx'
-import { btn } from '../lib/buttons.js'
+import { btn, inputClass } from '../lib/buttons.js'
 import { useCountUp } from '../hooks/useCountUp.js'
 import { notificationCandidates, notificationsEnabled, sendNotificationOnce } from '../lib/notifications.js'
 
@@ -262,8 +262,7 @@ export default function Dashboard({ onNewTx, onEditTx, onManageCategories, onMan
     setMonthNote(currentMonthId, noteDraft.trim())
   }
 
-  const input =
-    'rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-tactile-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white'
+  const input = inputClass.replace('w-full ', '')
 
   return (
     <>
@@ -272,7 +271,7 @@ export default function Dashboard({ onNewTx, onEditTx, onManageCategories, onMan
       {inflow === 0 && allocated === 0 && (
         <section className="relative overflow-hidden rounded-3xl border border-teal-500/30 bg-teal-50/60 p-5 shadow-tactile-sm dark:border-teal-500/30 dark:bg-teal-950/30">
           <div className="flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-teal-600 text-xs font-bold text-white">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-teal-700 text-xs font-bold text-white">
               i
             </span>
             <h3 className="font-sans text-base font-bold text-slate-900 dark:text-white">
@@ -300,7 +299,7 @@ export default function Dashboard({ onNewTx, onEditTx, onManageCategories, onMan
                   haptic.tap()
                   onNewTx({ type: 'income' })
                 }}
-                className="mt-3.5 inline-flex items-center justify-center rounded-xl bg-teal-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-teal-700 active:scale-95"
+                className="mt-3.5 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-teal-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-teal-800 active:scale-95"
               >
                 + Isi Pemasukan
               </button>
@@ -394,7 +393,7 @@ export default function Dashboard({ onNewTx, onEditTx, onManageCategories, onMan
                 haptic.tap()
                 onNewTx(null)
               }}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white shadow-tactile-sm transition hover:bg-slate-800 active:scale-95 dark:bg-teal-600 dark:hover:bg-teal-500"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white shadow-tactile-sm transition hover:bg-slate-800 active:scale-95 dark:bg-teal-500 dark:text-slate-950 dark:hover:bg-teal-400"
             >
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                 <line x1="12" y1="5" x2="12" y2="19" />
@@ -441,7 +440,7 @@ export default function Dashboard({ onNewTx, onEditTx, onManageCategories, onMan
 
       {/* Supporting Metric Cards */}
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <Card label="Total Pemasukan" value={formatRupiah(animInflow)} accent="text-teal-600 dark:text-teal-400" />
+        <Card label="Total Pemasukan" value={formatRupiah(animInflow)} accent="text-teal-700 dark:text-teal-400" />
         <Card label="Teralokasi ke Pocket" value={formatRupiah(animAllocated)} sub={`uang bebas ${formatRupiah(pool)}`} accent="text-slate-800 dark:text-slate-200" />
         <Card label="Saldo Rekening" value={formatRupiah(primaryBalance)} sub={primary ? primary.name : 'Rekening'} accent={primaryBalance < 0 ? 'text-rose-500' : 'text-slate-800 dark:text-slate-200'} />
       </section>
@@ -477,7 +476,7 @@ export default function Dashboard({ onNewTx, onEditTx, onManageCategories, onMan
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div>
             <h3 className="font-sans text-lg font-bold text-slate-900 dark:text-white">Pocket</h3>
-            {primary && <p className="text-[11px] text-slate-400">sekat virtual dari {primary.name}</p>}
+            {primary && <p className="text-[11px] text-slate-500 dark:text-slate-400">sekat virtual dari {primary.name}</p>}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -485,7 +484,7 @@ export default function Dashboard({ onNewTx, onEditTx, onManageCategories, onMan
                 haptic.tap()
                 setActiveModal({ type: 'ADD_POCKET' })
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-3 py-1.5 text-xs font-semibold text-white shadow-tactile-sm transition hover:bg-teal-500 active:scale-95 dark:bg-teal-600 dark:hover:bg-teal-500"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-teal-800 active:scale-95 dark:bg-teal-500 dark:text-slate-950 dark:hover:bg-teal-400"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                 <line x1="12" y1="5" x2="12" y2="19" />
@@ -731,7 +730,7 @@ export default function Dashboard({ onNewTx, onEditTx, onManageCategories, onMan
                       <button
                         type="button"
                         onClick={() => removeCarrySource(idx)}
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 active:scale-95 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
+                        className="flex h-11 w-11 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl text-slate-500 hover:bg-rose-50 hover:text-rose-600 active:scale-95 dark:text-slate-400 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
                         title="Hapus sumber ini"
                         aria-label={`Hapus sumber carry-over ${idx + 1}`}
                       >
@@ -750,7 +749,7 @@ export default function Dashboard({ onNewTx, onEditTx, onManageCategories, onMan
             {carrySources.length > 1 && (
               <div className="flex items-center justify-between border-t border-slate-200/60 pt-2 text-xs font-semibold text-slate-700 dark:border-slate-700/60 dark:text-slate-300">
                 <span>Total Carry-Over ({carrySources.length} sumber):</span>
-                <span className="font-bold tabular-nums text-teal-600 dark:text-teal-400">
+                <span className="font-bold tabular-nums text-teal-700 dark:text-teal-400">
                   {formatRupiah(carrySources.reduce((s, x) => s + toInt(x.amount), 0))}
                 </span>
               </div>

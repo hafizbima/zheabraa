@@ -3,7 +3,7 @@ import Modal from './Modal.jsx'
 import { useStore } from '../store/StoreContext.jsx'
 import { formatRupiah, toInt, formatNumberInput } from '../lib/money.js'
 import { categoryLeft } from '../lib/calc.js'
-import { btn } from '../lib/buttons.js'
+import { btn, inputClass } from '../lib/buttons.js'
 
 export default function ReallocateForm({ onClose }) {
   const { currentMonth: month, currentMonthId, reallocateBudget } = useStore()
@@ -22,8 +22,7 @@ export default function ReallocateForm({ onClose }) {
   const fromLeft = fromCat ? categoryLeft(fromCat, txs) : 0
   const amt = toInt(amount)
 
-  const input =
-    'w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-sans text-sm text-slate-900 shadow-tactile-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white'
+  const input = inputClass
 
   const submit = async (e) => {
     e?.preventDefault?.()
@@ -84,7 +83,7 @@ export default function ReallocateForm({ onClose }) {
         <div>
           <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Nominal (Rp)</label>
           <input type="text" inputMode="numeric" className={`${input} tabular-nums`} placeholder="0" value={amount} onChange={(e) => setAmount(formatNumberInput(e.target.value))} autoFocus />
-          {amt > 0 && <p className="mt-1 text-xs font-semibold tabular-nums text-teal-600 dark:text-teal-400">{formatRupiah(amt)}</p>}
+          {amt > 0 && <p className="mt-1 text-xs font-semibold tabular-nums text-teal-700 dark:text-teal-400">{formatRupiah(amt)}</p>}
         </div>
 
         <div>

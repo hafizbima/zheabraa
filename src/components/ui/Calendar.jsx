@@ -17,7 +17,7 @@ export function parseDate(val) {
   return new Date(y, m - 1, d || 1)
 }
 
-const MONTH_NAMES = [
+export const MONTH_NAMES = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
   'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
 ]
@@ -100,7 +100,7 @@ export function Calendar({
         <button
           type="button"
           onClick={prevMonth}
-          className="flex h-8 w-8 items-center justify-center rounded-xl border border-black/10 text-slate-600 transition hover:bg-black/5 hover:text-black dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
+          className="flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-black/10 text-slate-600 transition hover:bg-black/5 hover:text-black dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
           aria-label="Bulan sebelumnya"
         >
           ‹
@@ -111,7 +111,7 @@ export function Calendar({
         <button
           type="button"
           onClick={nextMonth}
-          className="flex h-8 w-8 items-center justify-center rounded-xl border border-black/10 text-slate-600 transition hover:bg-black/5 hover:text-black dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
+          className="flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-black/10 text-slate-600 transition hover:bg-black/5 hover:text-black dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
           aria-label="Bulan berikutnya"
         >
           ›
@@ -119,7 +119,7 @@ export function Calendar({
       </div>
 
       {/* Weekday headers */}
-      <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-slate-400 dark:text-slate-500">
+      <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400">
         {WEEKDAYS.map((w) => (
           <div key={w} className="py-1">
             {w}
@@ -187,7 +187,7 @@ export function Calendar({
                 onClick={() => handleDayClick(dayStr)}
                 onMouseEnter={() => fromISO && !toISO && setHoverDate(dayStr)}
                 onMouseLeave={() => setHoverDate(null)}
-                className={`flex h-8 w-8 items-center justify-center text-xs transition ${bgClass} ${roundedClass} ${
+                className={`flex h-11 w-full min-w-[36px] sm:h-9 items-center justify-center text-xs transition ${bgClass} ${roundedClass} ${
                   isToday && !isSelected ? 'font-bold underline decoration-slate-900/40 dark:decoration-white/40' : ''
                 }`}
               >

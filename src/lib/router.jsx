@@ -3,13 +3,13 @@ import { createContext, useContext, useState, useEffect, useCallback } from 'rea
 const RouterContext = createContext(null)
 
 const ROUTE_TITLES = {
-  '/': 'Zheabraa: Pocket Budgeting — Bagi Gajimu ke Pocket, Pantau Sisanya.',
-  '/login': 'Masuk — Zheabraa Pocket Budgeting',
-  '/register': 'Buat Akun — Zheabraa Pocket Budgeting',
-  '/forgot-password': 'Reset Password — Zheabraa Pocket Budgeting',
-  '/dashboard': 'Dashboard — Zheabraa Pocket Budgeting',
-  '/privasi': 'Kebijakan Privasi — Zheabraa',
-  '/syarat': 'Syarat Layanan — Zheabraa',
+  '/': 'Zheabraa: Pocket Budgeting. Bagi Gajimu ke Pocket, Pantau Sisanya.',
+  '/login': 'Masuk | Zheabraa Pocket Budgeting',
+  '/register': 'Buat Akun | Zheabraa Pocket Budgeting',
+  '/forgot-password': 'Reset Password | Zheabraa Pocket Budgeting',
+  '/dashboard': 'Dashboard | Zheabraa Pocket Budgeting',
+  '/privasi': 'Kebijakan Privasi | Zheabraa',
+  '/syarat': 'Syarat Layanan | Zheabraa',
 }
 
 function cleanPath(pathname) {
@@ -70,20 +70,24 @@ export function RouterProvider({ children }) {
         if (el && typeof el.scrollIntoView === 'function') {
           try {
             el.scrollIntoView({ behavior: 'smooth' })
-          } catch (e) {}
+          } catch {
+            // Abaikan bila scrollIntoView gagal di lingkungan tanpa layout
+          }
         }
       }, 50)
     } else if (!preserveScroll && typeof window.scrollTo === 'function') {
       try {
         window.scrollTo({ top: 0, behavior: 'instant' })
-      } catch (e) {}
+      } catch {
+        // Abaikan bila window.scrollTo tidak didukung (mis. jsdom)
+      }
     }
   }, [])
 
   // Update dynamic document title & canonical link
   useEffect(() => {
     if (typeof document === 'undefined') return
-    const title = ROUTE_TITLES[pathname] || 'Halaman Tidak Ditemukan — Zheabraa'
+    const title = ROUTE_TITLES[pathname] || 'Halaman Tidak Ditemukan | Zheabraa'
     document.title = title
 
     // Update canonical tag
@@ -114,7 +118,7 @@ export function useRouter() {
 }
 
 export function Link({ href, children, className = '', onClick, replace = false, ...rest }) {
-  const { navigate, pathname } = useRouter()
+  const { navigate } = useRouter()
 
   const handleClick = (e) => {
     // Abaikan jika modifier key ditekan (buka di tab baru)

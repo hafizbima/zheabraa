@@ -69,7 +69,7 @@ describe('Audit UI regressions', () => {
 
     const { getAllByText, getByPlaceholderText, getByRole, getByText } = wrap(<WalletManager onClose={() => {}} />)
     await waitFor(() => expect(getByText('Rp 1.250.000')).toBeInTheDocument())
-    expect(getByText('Rp -50.000')).toBeInTheDocument()
+    expect(getByText('-Rp 50.000')).toBeInTheDocument()
 
     // Adjust balance of Utama from 1.250.000 -> 1.500.000 (delta +250.000 -> openingBalance 1.250.000)
     await user.click(getAllByText('Sesuaikan')[0])
@@ -166,7 +166,7 @@ describe('Audit UI regressions', () => {
     const { getAllByText, getByText } = wrap(<Stats />)
     await waitFor(() => expect(getAllByText('Rp 50.000').length).toBeGreaterThanOrEqual(1))
     const incDiff = getByText('▲ Rp 50.000')
-    expect(incDiff.className).toContain('text-teal-600')
+    expect(incDiff.className).toContain('text-teal-700')
   })
 
   it('TransactionList Tabungan filter matches custom-description goal transactions and global search resolves per-month category names', async () => {

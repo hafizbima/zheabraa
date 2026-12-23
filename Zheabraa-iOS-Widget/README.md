@@ -1,13 +1,13 @@
-# Zheabraa — iOS Widget (Scriptable)
+# Zheabraa: iOS Widget (Scriptable)
 
 Widget pribadi yang terhubung ke Supabase project Zheabraa. Dibuat berdasarkan source code lokal gimme-money (React/Vite) dan skema Supabase yang tersedia. Tidak memerlukan Mac, Apple Developer, build iOS, atau perubahan deploy Vercel.
 
 ## Isi paket
-- **Zheabraa-Widget.js** — satu script mandiri, untuk SEMUA ukuran.
+- **Zheabraa-Widget.js**: satu script mandiri, untuk SEMUA ukuran.
 - **migration-ios-widget.sql** - tambahkan RPC serta tabel token widget yang terisolasi. Jalankan `supabase/migration-financial-integrity.sql` lalu `supabase/migration-virtual-savings.sql` dari repository Zheabraa agar split penarikan tabungan tersedia. Instalasi widget lama otomatis mendapat pembaruan RPC dari migrasi virtual savings; perbarui juga script Scriptable.
 - **postflight-ios-widget.sql** - pemeriksaan read-only untuk memastikan hak akses RPC dan tabel token privat setelah migrasi.
-- **test-widget.mjs** — tes perhitungan dan simulasi runtime Scriptable.
-- **README.md** — panduan ini.
+- **test-widget.mjs**: tes perhitungan dan simulasi runtime Scriptable.
+- **README.md**: panduan ini.
 
 ## 1. Jalankan migration di Supabase (sekali)
 1. Buka https://supabase.com/dashboard dan pilih project yang dipakai Zheabraa.

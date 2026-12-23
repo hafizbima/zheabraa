@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Modal from './Modal.jsx'
 import { formatRupiah, toInt, formatNumberInput } from '../lib/money.js'
-import { btn } from '../lib/buttons.js'
+import { btn, inputClass } from '../lib/buttons.js'
 import { haptic } from '../lib/haptics.js'
 import { useStore } from '../store/StoreContext.jsx'
 import { singleWalletBalance, walletBalance, allTransactions, freeLeft, goalSaved, savingsNeedsReview, savingsWithdrawalSplit } from '../lib/calc.js'
@@ -131,7 +131,7 @@ export default function SaveGoalModal({ cat, mode = 'nabung', available = 0, onS
             aria-label="Pocket Tabungan"
             value={pocketId}
             onChange={(e) => handlePocketChange(e.target.value)}
-            className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-tactile-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            className={inputClass}
           >
             {categories.map((c) => {
               const catSaved = goalSaved(c, txs).saved
@@ -189,7 +189,7 @@ export default function SaveGoalModal({ cat, mode = 'nabung', available = 0, onS
                     <>
                       {' '}
                       <span className="text-slate-400 dark:text-slate-600">→</span>{' '}
-                      <span className="font-bold text-teal-600 dark:text-teal-400">
+                      <span className="font-bold text-teal-700 dark:text-teal-400">
                         {formatRupiah(newSaved)}
                       </span>
                     </>
@@ -209,7 +209,7 @@ export default function SaveGoalModal({ cat, mode = 'nabung', available = 0, onS
             aria-label="Dompet Tabungan"
             value={walletId}
             onChange={(e) => setWalletId(e.target.value)}
-            className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-tactile-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            className={inputClass}
           >
             {wallets.length === 0 ? (
               <option value="">Belum ada dompet</option>
@@ -247,7 +247,7 @@ export default function SaveGoalModal({ cat, mode = 'nabung', available = 0, onS
                         className={
                           !isUse && projectedBal < 0
                             ? 'font-bold text-rose-500'
-                            : 'font-bold text-teal-600 dark:text-teal-400'
+                            : 'font-bold text-teal-700 dark:text-teal-400'
                         }
                       >
                         {formatRupiah(projectedBal)}
@@ -276,7 +276,7 @@ export default function SaveGoalModal({ cat, mode = 'nabung', available = 0, onS
             Nominal (Rp)
           </label>
           <input
-            className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-sans text-sm tabular-nums text-slate-900 shadow-tactile-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            className={`${inputClass} font-sans tabular-nums`}
             type="text"
             inputMode="numeric"
             placeholder="0"
@@ -285,7 +285,7 @@ export default function SaveGoalModal({ cat, mode = 'nabung', available = 0, onS
             autoFocus
           />
           {amount && amt > 0 && (
-            <p className="mt-1 font-sans text-xs font-semibold tabular-nums text-teal-600 dark:text-teal-400">
+            <p className="mt-1 font-sans text-xs font-semibold tabular-nums text-teal-700 dark:text-teal-400">
               {formatRupiah(amt)}
             </p>
           )}
@@ -378,7 +378,7 @@ export default function SaveGoalModal({ cat, mode = 'nabung', available = 0, onS
               <span className="text-slate-500 dark:text-slate-400">Pratinjau Progres</span>
               <span className="tabular-nums font-semibold text-slate-800 dark:text-slate-200">
                 {currentPct}% <span className="text-slate-400 dark:text-slate-600">→</span>{' '}
-                <span className="text-teal-600 dark:text-teal-400">{newPct}%</span>
+                <span className="text-teal-700 dark:text-teal-400">{newPct}%</span>
               </span>
             </div>
             <div className="relative mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
@@ -393,7 +393,7 @@ export default function SaveGoalModal({ cat, mode = 'nabung', available = 0, onS
             </div>
             <div className="mt-1.5 flex justify-between text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
               <span>{formatRupiah(currentSaved)}</span>
-              <span className="font-semibold text-teal-600 dark:text-teal-400">{formatRupiah(newSaved)}</span>
+              <span className="font-semibold text-teal-700 dark:text-teal-400">{formatRupiah(newSaved)}</span>
               <span>{formatRupiah(goalAmount)}</span>
             </div>
           </div>
@@ -405,7 +405,7 @@ export default function SaveGoalModal({ cat, mode = 'nabung', available = 0, onS
               Keperluan
             </label>
             <input
-              className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-tactile-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className={inputClass}
               type="text"
               placeholder="Untuk apa? (mis. Beli perangkat kerja)"
               value={desc}

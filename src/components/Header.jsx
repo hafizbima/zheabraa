@@ -115,7 +115,7 @@ export default function Header({ view, onViewChange, onOpenWallets, onOpenInstal
         className={`flex h-11 sm:h-10 items-center justify-center gap-2 rounded-xl text-xs sm:text-sm font-medium transition-[transform,background-color,border-color,color,opacity,box-shadow] duration-120 ease-out-expo active:scale-[0.97] focus:outline-none focus:ring-2 focus:ring-teal-500/20 ${
           active
             ? isDark
-              ? 'bg-teal-600 text-white font-semibold shadow-tactile-sm'
+              ? 'bg-teal-700 text-white font-semibold shadow-tactile-sm'
               : 'bg-slate-900 text-white font-semibold shadow-tactile-sm'
             : isDark
               ? 'bg-slate-800/80 text-slate-300 hover:bg-slate-700/80 hover:text-white border border-slate-700/60'
@@ -130,10 +130,10 @@ export default function Header({ view, onViewChange, onOpenWallets, onOpenInstal
 
   return (
     <header
-      className={`no-print sticky top-0 z-30 border-b pt-[env(safe-area-inset-top)] transition-transform duration-300 ${hidden ? '-translate-y-full' : 'translate-y-0'} ${isDark ? 'border-slate-800 bg-[#0D1117]/90 backdrop-blur-md' : 'border-slate-200/80 bg-white/90 backdrop-blur-md'}`}
+      className={`no-print sticky top-0 z-30 border-b pt-[env(safe-area-inset-top)] transition-transform duration-300 ${hidden ? '-translate-y-full' : 'translate-y-0'} ${isDark ? 'border-slate-800 bg-[#0D1117]' : 'border-slate-200/80 bg-white'}`}
     >
       <div className="mx-auto max-w-3xl px-4">
-        {/* Header row — logo kiri, toggle + gear kanan */}
+        {/* Header row: logo kiri, toggle + gear kanan */}
         <div className="flex items-center justify-between py-3">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-tactile-sm dark:border-slate-700">
@@ -211,7 +211,7 @@ export default function Header({ view, onViewChange, onOpenWallets, onOpenInstal
                         className={`flex w-full items-center gap-2.5 px-4 py-2.5 text-xs sm:text-sm font-medium ${isDark ? 'text-slate-200 hover:bg-slate-800' : 'text-slate-700 hover:bg-slate-50'}`}
                       >
                         {notificationEnabled ? (
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-teal-600 dark:text-teal-400">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-teal-700 dark:text-teal-400">
                             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
                             <path d="M13.73 21a2 2 0 0 1-3.46 0" />
                           </svg>
@@ -303,7 +303,7 @@ export default function Header({ view, onViewChange, onOpenWallets, onOpenInstal
               switchMonth(addMonths(currentMonthId, -1))
             }}
             aria-label="Bulan sebelumnya"
-            className={`flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-xl transition active:scale-95 focus:outline-none focus:ring-2 focus:ring-teal-500/20 ${isDark ? 'text-slate-400 hover:bg-slate-800 hover:text-slate-200' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
+            className={`flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-xl transition active:scale-95 focus:outline-none focus:ring-2 focus:ring-teal-500/20 ${isDark ? 'text-slate-400 hover:bg-slate-800 hover:text-slate-200' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="15 18 9 12 15 6" />
@@ -312,7 +312,7 @@ export default function Header({ view, onViewChange, onOpenWallets, onOpenInstal
           <button
             onClick={() => setMenuOpen((v) => !v)}
             aria-expanded={menuOpen}
-            className={`inline-flex items-center gap-1.5 rounded-xl border border-transparent px-3 py-1 font-sans text-sm font-semibold transition hover:border-slate-200/80 hover:bg-slate-100/70 focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:hover:border-slate-700/80 dark:hover:bg-slate-800 ${isDark ? 'text-white hover:text-teal-400' : 'text-slate-900 hover:text-teal-600'}`}
+            className={`inline-flex min-h-[44px] sm:min-h-[36px] items-center gap-1.5 rounded-xl border border-transparent px-3 py-1 font-sans text-sm font-semibold transition hover:border-slate-200/80 hover:bg-slate-100/70 focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:hover:border-slate-700/80 dark:hover:bg-slate-800 ${isDark ? 'text-white hover:text-teal-400' : 'text-slate-900 hover:text-teal-700'}`}
           >
             <span>{labelOf(currentMonthId)}</span>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={`transition-transform duration-200 ${menuOpen ? 'rotate-180' : ''}`}>
@@ -325,7 +325,7 @@ export default function Header({ view, onViewChange, onOpenWallets, onOpenInstal
               openNextMonth()
             }}
             aria-label="Bulan berikutnya"
-            className={`flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-xl transition active:scale-95 focus:outline-none focus:ring-2 focus:ring-teal-500/20 ${isDark ? 'text-slate-400 hover:bg-slate-800 hover:text-slate-200' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
+            className={`flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-xl transition active:scale-95 focus:outline-none focus:ring-2 focus:ring-teal-500/20 ${isDark ? 'text-slate-400 hover:bg-slate-800 hover:text-slate-200' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="9 18 15 12 9 6" />
@@ -402,7 +402,7 @@ export default function Header({ view, onViewChange, onOpenWallets, onOpenInstal
         <>
           <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
           <div className={`absolute left-1/2 top-[108px] z-50 w-64 -translate-x-1/2 overflow-hidden rounded-2xl border shadow-tactile-md ${isDark ? 'border-slate-800 bg-slate-900 text-slate-100' : 'border-slate-200 bg-white text-slate-800'}`}>
-            <p className={`border-b px-4 py-2 text-xs font-semibold uppercase tracking-wider ${isDark ? 'border-slate-800 text-slate-400' : 'border-slate-100 text-slate-500'}`}>Pilih bulan</p>
+            <p className={`border-b px-4 py-2 text-xs font-semibold ${isDark ? 'border-slate-800 text-slate-400' : 'border-slate-100 text-slate-500'}`}>Pilih bulan</p>
             <div className="max-h-64 overflow-y-auto">
               {monthIds.length === 0 && <p className={`px-4 py-3 text-sm ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Belum ada bulan tersimpan.</p>}
               {monthIds.map((m) => (
@@ -412,7 +412,7 @@ export default function Header({ view, onViewChange, onOpenWallets, onOpenInstal
                     switchMonth(m)
                     setMenuOpen(false)
                   }}
-                  className={`block w-full px-4 py-2.5 text-left text-sm ${isDark ? 'hover:bg-slate-800' : 'hover:bg-slate-50'} ${m === currentMonthId ? `font-semibold ${isDark ? 'text-teal-400' : 'text-teal-600'}` : isDark ? 'text-slate-400' : 'text-slate-700'}`}
+                  className={`block w-full px-4 py-2.5 text-left text-sm ${isDark ? 'hover:bg-slate-800' : 'hover:bg-slate-50'} ${m === currentMonthId ? `font-semibold ${isDark ? 'text-teal-400' : 'text-teal-700'}` : isDark ? 'text-slate-400' : 'text-slate-700'}`}
                 >
                   {labelOf(m)}
                 </button>

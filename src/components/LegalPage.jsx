@@ -1,4 +1,5 @@
 import { Link } from '../lib/router.jsx'
+import { privateMode } from '../lib/config.js'
 
 export default function LegalPage({ type = 'privasi' }) {
   const isPrivasi = type === 'privasi'
@@ -6,7 +7,7 @@ export default function LegalPage({ type = 'privasi' }) {
   return (
     <div className="min-h-screen bg-[#f8fafc] text-slate-900 dark:bg-[#0D1117] dark:text-slate-100">
       {/* Top Bar */}
-      <header className="border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-[#0D1117]/90">
+      <header className="border-b border-slate-200/80 bg-white dark:border-slate-800 dark:bg-[#0D1117]">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3.5">
           <Link href="/" className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl border border-slate-200/80 bg-white p-1 shadow-tactile-sm dark:border-slate-800 dark:bg-slate-900">
@@ -30,7 +31,7 @@ export default function LegalPage({ type = 'privasi' }) {
             </Link>
             <Link
               href="/login"
-              className="rounded-xl bg-[#0f1b3d] px-3.5 py-2 text-xs sm:text-sm font-semibold text-white shadow-tactile-sm transition hover:bg-[#1a2e66] active:scale-[0.98] dark:bg-teal-500 dark:text-slate-950 dark:hover:bg-teal-400"
+              className="inline-flex min-h-[44px] items-center rounded-xl bg-[#0f1b3d] px-3.5 py-2 text-xs sm:text-sm font-semibold text-white transition hover:bg-[#1a2e66] active:scale-[0.98] dark:bg-teal-500 dark:text-slate-950 dark:hover:bg-teal-400"
             >
               Masuk
             </Link>
@@ -250,16 +251,20 @@ export default function LegalPage({ type = 'privasi' }) {
           {/* Action Back */}
           <div className="mt-10 border-t border-slate-200/80 pt-6 dark:border-slate-800 flex items-center justify-between">
             <Link
-              href="/"
-              className="text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+              href={privateMode ? '/login' : '/'}
+              className="inline-flex min-h-[44px] items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
             >
-              ← Kembali ke Beranda
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+              </svg>
+              <span>{privateMode ? 'Kembali ke Masuk' : 'Kembali ke Beranda'}</span>
             </Link>
             <Link
-              href="/register"
-              className="rounded-xl bg-[#0f1b3d] px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-tactile-sm transition hover:bg-[#1a2e66] dark:bg-teal-500 dark:text-slate-950 dark:hover:bg-teal-400"
+              href={privateMode ? '/login' : '/register'}
+              className="inline-flex min-h-[44px] items-center rounded-xl bg-[#0f1b3d] px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-tactile-sm transition hover:bg-[#1a2e66] dark:bg-teal-500 dark:text-slate-950 dark:hover:bg-teal-400"
             >
-              Buat Akun Gratis
+              {privateMode ? 'Masuk ke Akun' : 'Buat Akun Gratis'}
             </Link>
           </div>
         </article>

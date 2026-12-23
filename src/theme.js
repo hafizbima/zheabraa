@@ -23,7 +23,9 @@ export function useTheme() {
     applyTheme(theme)
     try {
       localStorage.setItem(THEME_KEY, theme)
-    } catch (e) {}
+    } catch {
+      // Abaikan bila localStorage tidak tersedia (private mode / kuota penuh)
+    }
   }, [theme])
 
   return { theme, toggleTheme: () => setTheme((t) => (t === 'dark' ? 'light' : 'dark')) }

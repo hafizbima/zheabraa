@@ -24,7 +24,7 @@ export default function LandingPage() {
       </a>
 
       {/* Sticky Header */}
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md dark:border-slate-800 dark:bg-[#0D1117]/95">
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white dark:border-slate-800 dark:bg-[#0D1117]">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
           {/* Logo & Brand */}
           <Link href="/" className="flex items-center gap-2.5">
@@ -93,7 +93,7 @@ export default function LandingPage() {
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label="Buka menu navigasi"
               aria-expanded={mobileMenuOpen}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+              className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 {mobileMenuOpen ? (
@@ -162,13 +162,7 @@ export default function LandingPage() {
             <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-8">
               {/* Hero Left / Text */}
               <div className="lg:col-span-7 text-center lg:text-left">
-                {/* Pil 1 dari 2 */}
-                <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white px-3.5 py-1 text-xs font-semibold text-[#0f1b3d] shadow-tactile-sm dark:border-slate-800 dark:bg-slate-900 dark:text-teal-300">
-                  <span className="h-2 w-2 rounded-full bg-teal-500" />
-                  Sistem pocket budgeting
-                </div>
-
-                <h1 className="mt-5 font-sans text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl lg:leading-tight dark:text-white">
+                <h1 className="font-sans text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl lg:leading-tight dark:text-white">
                   Gaji masuk, langsung terbagi.{' '}
                   <span className="text-[#0f1b3d] dark:text-teal-400">Tidak lagi numpang lewat.</span>
                 </h1>
@@ -390,59 +384,36 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* BAGIAN CARA KERJA (Alur horizontal dengan garis penghubung, aksi konkret, tanpa pil) */}
+        {/* BAGIAN CARA KERJA (Alur berurutan tanpa pola badge uppercase) */}
         <section id="cara-kerja" className="border-t border-slate-200/80 bg-white py-16 sm:py-24 dark:border-slate-800 dark:bg-[#0D1117]">
           <div className="mx-auto max-w-5xl px-4 sm:px-6">
             <h2 className="font-sans text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
               Cara Kerja Zheabraa
             </h2>
             <p className="mt-3 text-sm text-slate-700 dark:text-slate-300">
-              Tiga langkah sederhana untuk mulai menertibkan anggaran bulananmu.
+              Alur pencatatan anggaran bulanan dari awal gajian sampai pantauan sisa dana.
             </p>
 
-            <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3 relative">
-              {/* Langkah 1 */}
-              <div className="relative">
-                <div className="flex items-center gap-3">
-                  <IconBadge name="user-plus" />
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider dark:text-slate-400">Langkah 1</span>
-                </div>
-                <h3 className="mt-4 font-sans text-base font-bold text-slate-900 dark:text-white">
-                  Buat akun gratis
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-                  Daftar dalam hitungan detik tanpa biaya untuk mulai mengatur alokasi dana Anda.
+            <ol className="mt-10 divide-y divide-slate-200 border-t border-b border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+              <li className="grid grid-cols-1 gap-3 py-6 sm:grid-cols-12 sm:items-baseline">
+                <span className="text-sm font-bold text-[#0f1b3d] dark:text-teal-400 sm:col-span-3">1. Buat akun</span>
+                <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:col-span-9">
+                  Daftar tanpa biaya untuk mulai menyimpan pocket dan catatan pengeluaran Anda.
                 </p>
-              </div>
-
-              {/* Langkah 2 */}
-              <div className="relative">
-                <div className="flex items-center gap-3">
-                  <IconBadge name="wallet" />
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider dark:text-slate-400">Langkah 2</span>
-                </div>
-                <h3 className="mt-4 font-sans text-base font-bold text-slate-900 dark:text-white">
-                  Buat pocket
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+              </li>
+              <li className="grid grid-cols-1 gap-3 py-6 sm:grid-cols-12 sm:items-baseline">
+                <span className="text-sm font-bold text-[#0f1b3d] dark:text-teal-400 sm:col-span-3">2. Bagi ke pocket</span>
+                <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:col-span-9">
                   Tentukan pos kebutuhan dan nominal alokasi bulanan sesuai prioritas pengeluaran Anda.
                 </p>
-              </div>
-
-              {/* Langkah 3 */}
-              <div className="relative">
-                <div className="flex items-center gap-3">
-                  <IconBadge name="coins" />
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider dark:text-slate-400">Langkah 3</span>
-                </div>
-                <h3 className="mt-4 font-sans text-base font-bold text-slate-900 dark:text-white">
-                  Catat dan pantau sisa
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+              </li>
+              <li className="grid grid-cols-1 gap-3 py-6 sm:grid-cols-12 sm:items-baseline">
+                <span className="text-sm font-bold text-[#0f1b3d] dark:text-teal-400 sm:col-span-3">3. Catat dan pantau</span>
+                <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:col-span-9">
                   Masukkan setiap pengeluaran dan lihat sisa dana di tiap pocket berkurang seketika.
                 </p>
-              </div>
-            </div>
+              </li>
+            </ol>
           </div>
         </section>
 
@@ -460,7 +431,7 @@ export default function LandingPage() {
               <div className="border-b border-slate-100 pb-5 dark:border-slate-800">
                 <div className="flex items-center gap-3">
                   <IconBadge name="wallet" containerClassName="!h-8 !w-8 !rounded-lg" className="!h-4 !w-4" />
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider dark:text-slate-400">Awal Bulan</span>
+                  <span className="text-xs font-bold text-slate-600 dark:text-slate-300">Awal bulan</span>
                 </div>
                 <p className="mt-2.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
                   Gaji masuk sebesar Rp2.750.000 langsung dibagi ke 3 pocket: Makan &amp; Minum (Rp1.500.000), Transportasi (Rp500.000), dan Tagihan &amp; Utilitas (Rp750.000). Batas belanja tiap pos langsung terpasang sebelum uang mulai dibelanjakan.
@@ -470,7 +441,7 @@ export default function LandingPage() {
               <div className="border-b border-slate-100 pb-5 dark:border-slate-800">
                 <div className="flex items-center gap-3">
                   <IconBadge name="receipt" containerClassName="!h-8 !w-8 !rounded-lg" className="!h-4 !w-4" />
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider dark:text-slate-400">Pertengahan Bulan</span>
+                  <span className="text-xs font-bold text-slate-600 dark:text-slate-300">Pertengahan bulan</span>
                 </div>
                 <p className="mt-2.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
                   Pengeluaran harian seperti kopi harian, jajan sore, biaya kirim belanja, serta bensin dan tarif ojek dicatat ke pocket masing-masing. Di saat yang sama, tagihan listrik dan air terbayar pas Rp750.000, sehingga sisa pocket tagihan menjadi Rp0 dan tidak mengganggu pos lainnya.
@@ -480,7 +451,7 @@ export default function LandingPage() {
               <div>
                 <div className="flex items-center gap-3">
                   <IconBadge name="coins" containerClassName="!h-8 !w-8 !rounded-lg" className="!h-4 !w-4" />
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider dark:text-slate-400">Menjelang Akhir Bulan</span>
+                  <span className="text-xs font-bold text-slate-600 dark:text-slate-300">Menjelang akhir bulan</span>
                 </div>
                 <p className="mt-2.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
                   Pocket Makan menyisakan Rp650.000 dari alokasi Rp1.500.000 (terpakai Rp850.000) dan pocket Transportasi menyisakan Rp280.000 dari alokasi Rp500.000 (terpakai Rp220.000). Total terpakai tercatat Rp1.820.000 dengan total sisa anggaran Rp930.000. Anda tahu persis berapa yang masih aman dibelanjakan tanpa perlu menghitung ulang saldo tabungan.

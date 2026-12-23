@@ -186,7 +186,7 @@ export function categorySpentTotal(transactions) {
 }
 
 // total uang tersisa bulan ini: carry pocket biasa + sisa uang bebas + seluruh tabungan
-// (tabungan tetap "uang kamu" — tidak hilang hanya karena dialokasikan ke target)
+// (tabungan tetap "uang kamu", tidak hilang hanya karena dialokasikan ke target)
 export function monthLeftTotal(month) {
   const txs = month.transactions || []
   const cats = month.categories || []
