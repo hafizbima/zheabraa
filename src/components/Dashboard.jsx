@@ -382,7 +382,7 @@ export default function Dashboard({ onNewTx, onEditTx, onManageCategories, onMan
                   haptic.tap()
                   onNewTx({ type: 'income' })
                 }}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-teal-600 bg-teal-50 px-4 py-2.5 text-xs font-semibold text-teal-700 shadow-tactile-sm transition hover:bg-teal-100 active:scale-95 dark:border-teal-400 dark:bg-teal-950/60 dark:text-teal-300 dark:hover:bg-teal-900/60"
+                className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border border-teal-600 bg-teal-50 px-4 py-2.5 text-xs font-semibold text-teal-700 shadow-tactile-sm transition hover:bg-teal-100 active:scale-95 dark:border-teal-400 dark:bg-teal-950/60 dark:text-teal-300 dark:hover:bg-teal-900/60"
               >
                 + Isi Pemasukan Dulu
               </button>
@@ -393,9 +393,9 @@ export default function Dashboard({ onNewTx, onEditTx, onManageCategories, onMan
                 haptic.tap()
                 onNewTx(null)
               }}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white shadow-tactile-sm transition hover:bg-slate-800 active:scale-95 dark:bg-teal-500 dark:text-slate-950 dark:hover:bg-teal-400"
+              className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white shadow-tactile-sm transition hover:bg-slate-800 active:scale-95 dark:bg-teal-500 dark:text-slate-950 dark:hover:bg-teal-400"
             >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="shrink-0">
                 <line x1="12" y1="5" x2="12" y2="19" />
                 <line x1="5" y1="12" x2="19" y2="12" />
               </svg>
@@ -410,7 +410,7 @@ export default function Dashboard({ onNewTx, onEditTx, onManageCategories, onMan
             <span>
               Terpakai: <strong className="font-semibold tabular-nums text-slate-900 dark:text-white">{formatRupiah(freeSpent)}</strong>
               {pool > 0 && (
-                <span className="ml-1 text-[11px] tabular-nums text-slate-400 dark:text-slate-500">
+                <span className="ml-1 text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
                   ({Math.min(100, Math.round((freeSpent / pool) * 100))}%)
                 </span>
               )}
