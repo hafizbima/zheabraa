@@ -18,12 +18,12 @@ Diperiksa read-only tanpa login menggunakan browser subagent:
 
 | ID | Severity | Status | File | Detail & Rekomendasi |
 | :--- | :---: | :---: | :--- | :--- |
-| UX-NEW-01 | LOW | **PENDING** | `src/components/Login.jsx` | Pada viewport mobile `390×844`, tombol teks `"Lupa password?"` memiliki kotak klik `99.16 × 16` px dan ikon `"Tampilkan password"` `36 × 36` px (di bawah batas ideal `44 × 44` px). Input Email, Password, dan tombol `"Masuk"` sudah memenuhi `44px`. |
+| UX-NEW-01 | LOW | **FIXED** | `src/components/Login.jsx` | Tombol `"Tampilkan password"` diperbesar ke `h-11 w-11` (`44×44` px) dengan input `pr-12`, dan tombol `"Lupa password?"` diberi `inline-flex min-h-[44px] items-center justify-center px-3`. |
 | UX-NEW-02 | LOW | **FIXED** | `src/components/TransactionForm.jsx` | Saat memilih pocket tabungan pada form pengeluaran biasa, UI kini menampilkan saldo *budget bulan ini* dan pesan jelas agar penarikan tabungan tersimpan dilakukan lewat menu Tabungan. |
 | UX-NEW-03 | LOW | **FIXED** | `src/components/Stats.jsx` | Warna indikator selisih `Pemasukan` dan `Sisa` pada bagian "Perbandingan Bulan" diperbaiki: kenaikan `Pemasukan`/`Sisa` kini berwarna `teal` (positif), bukan `rose`. |
 | UX-NEW-04 | LOW | **FIXED** | `src/components/CategoryManager.jsx` | Kolom `terkumpul` kini menampilkan nilai `goalSaved(cat, txs).saved` yang sebenarnya, bukan `Rp 0`. |
 
-## Catatan Keterbatasan
+## Hasil Live Authenticated QA Smoke Test (`6b1ecd6`, `https://zheabraa.vercel.app`)
 
-- Halaman terautentikasi di produksi (`Dashboard`, `Tabungan`, `Riwayat`, `Statistik`, `Laporan`, `Dompet`) **NOT TESTED** secara visual langsung di sesi ini karena tidak ada kredensial akun QA fiktif yang diberikan. Validasi visual & perilaku dijalankan via React Testing Library (`jsdom`).
-- Tidak dilakukan redesain kosmetik yang tidak diperlukan; identitas visual Zheabraa dan prinsip Anti-Slop dipertahankan.
+- **Dashboard, Tabungan, Riwayat, Statistik, Laporan, Dompet:** seluruhnya **PASS** (0 console error, 0 HTTP 4xx/5xx, `overflowCount = 0` pada viewport mobile `390×844` untuk `Dashboard` dan `Tabungan`).
+- **Catatan:** Tidak dilakukan redesain kosmetik yang tidak diperlukan; identitas visual Zheabraa dan prinsip Anti-Slop dipertahankan.

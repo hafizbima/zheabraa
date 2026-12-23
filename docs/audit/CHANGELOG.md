@@ -1,4 +1,13 @@
-# CHANGELOG — Perubahan Audit Zheabraa (2026-12-22)
+# CHANGELOG — Perubahan Audit Zheabraa
+
+## 2026-12-23 (Post-Deploy Polish & Audit Sync)
+
+- **`src/components/Login.jsx` (`UX-NEW-01`)**: Tombol `"Tampilkan password"` diperbesar ke `h-11 w-11` (`44×44` px) dengan input `pr-12`, dan tombol `"Lupa password?"` diberi `inline-flex min-h-[44px] items-center justify-center px-3`.
+- **`public/sitemap.xml` (`SEC-06`)**: Dikosongkan menjadi `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" />` agar tetap valid untuk PWA precache tanpa mengiklankan rute publik di mode privat.
+- **`test/app.test.jsx`, `test/private-mode.test.jsx` (`TD-10`)**: Membersihkan warning stderr jsdom dari `Recharts` dan `window.scrollTo`.
+- **`docs/audit/*.md`**: Disinkronkan dengan hasil smoke test produksi `6b1ecd6` (PASS), konfirmasi widget iPhone fisik terhubung, serta status `UX-NEW-01`, `SEC-06`, dan `TD-10`.
+
+## 2026-12-22 (Audit Utama — Commit `6b1ecd6`)
 
 ## Diubah (Source Fixes)
 

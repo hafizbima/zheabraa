@@ -4,7 +4,7 @@
 - **Tanggal Audit:** 2026-12-22
 - **Repository:** `D:\OpenCode\gimme-money` (`https://github.com/hafizbima/zheabraa.git`)
 - **Production URL:** `https://zheabraa.vercel.app`
-- **Commit Baseline:** `edb44ef` (`fix: preserve savings rollover during month navigation`)
+- **Commit Baseline:** `edb44ef` -> deployed & smoke-tested at `6b1ecd6` (`fix: harden financial conservation, wallet adjustments, backup restore, and audit suite`)
 
 ## Ruang Lingkup & Batasan Lingkungan
 
@@ -21,14 +21,14 @@
 | **Phase 1** | Financial Integrity Audit | **VERIFIED** | 12 temuan dikonfirmasi (`FIN-01` s/d `FIN-05`, `BKP-01`, dst.), telah diperbaiki + *property-based test* 60 seed (114/114 test PASS × 2 run) |
 | **Phase 2** | Security & Privacy Audit | **VERIFIED** | RLS & RPC ditinjau; `Strict-Transport-Security` ditambahkan di `vercel.json`; hardening trigger SQL disiapkan lokal |
 | **Phase 3** | Credential & Repository Audit | **PASS** | 0 secret/JWT/service_role/private key/UUID ter-hardcode di `.env` (untracked) maupun 79 commit |
-| **Phase 4** | iOS Widget Audit | **VERIFIED** | Parity residual tabungan diperbaiki; ZIP di-rebuild dan SHA256 5/5 cocok; uji iPhone fisik = `NOT TESTED` |
+| **Phase 4** | iOS Widget Audit | **VERIFIED** | Parity residual tabungan diperbaiki; ZIP di-rebuild dan SHA256 5/5 cocok; **widget iPhone fisik telah terhubung & menampilkan angka live** |
 | **Phase 5** | Database Performance | **PENDING** | 4 index + constraint + trigger immutability + `zheabraa_reset_all` dibuat di SQL lokal; belum dijalankan di produksi |
 | **Phase 6** | Frontend Performance | **VERIFIED** | Baseline & post-fix bundle size terukur; lazy loading route & manualChunks aktif; optimasi timer cleanup dilakukan |
-| **Phase 7** | UI/UX & Responsiveness | **VERIFIED** | Smoke test viewport 1280×800 & 390×844 PASS; catatan tap target kecil di `/login` dicatat |
+| **Phase 7** | UI/UX & Responsiveness | **FIXED & VERIFIED** | Smoke test viewport 1280×800 & 390×844 PASS; tap target `44px` di `Login.jsx` (`UX-NEW-01`) telah diperbaiki |
 | **Phase 8** | Architecture & Technical Debt | **FIXED** | Duplikasi baris `local.js`, guard rekursi `supabase.js`, stale closure di `WalletManager`/`CategoryManager`, timer leak `DataContext` diperbaiki |
 | **Phase 9** | Backup & Disaster Recovery | **FIXED** | Crash `ReferenceError: setBusy` di `Header.jsx` diperbaiki; validasi `validateBackup` diperketat; uji restore DB fisik = `NOT TESTED` |
 | **Phase 10** | Automated Regression | **PASS** | 2x run `npm test` (18/18 file, 114/114 test), `npm run build`, `test-widget.mjs`, dan `git diff --check` seluruhnya exit code `0` |
-| **Phase 11** | Production Smoke Testing | **PASS (Public) / BLOCKED (Auth)** | Read-only public smoke check PASS; smoke test akun QA fiktif & deploy commit baru memerlukan kredensial/izin Commander |
+| **Phase 11** | Production Smoke Testing | **PASS** | Public & authenticated QA smoke test pada deployment `6b1ecd6` (`index-DDnDpZwu.js`) PASS (0 console error, 0 HTTP 4xx/5xx); hanya eksekusi tarik Januari 2027 yang menunggu kalender |
 
 ## Dokumen Audit
 

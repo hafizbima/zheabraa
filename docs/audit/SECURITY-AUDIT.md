@@ -50,9 +50,9 @@
 
 ### SEC-06 — `public/sitemap.xml` Masih Mencantumkan URL Saat Mode Privat Aktif
 - **Severity:** LOW / INFORMATIONAL
-- **Status:** **PENDING**
+- **Status:** **FIXED**
 - **File:** `public/sitemap.xml`, `public/robots.txt`
-- **Analisis:** `robots.txt` sudah memblokir seluruh crawler (`Disallow: /`) dan `<meta name="robots" content="noindex, nofollow">` aktif di produksi (terverifikasi). Sitemap masih memuat `/`, `/privasi`, `/syarat`. Tidak membocorkan data pengguna, tetapi sebaiknya diselaraskan bila mode privat bersifat permanen.
+- **Remediasi:** `public/sitemap.xml` dikosongkan menjadi `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" />` agar tetap valid bagi PWA `includeAssets` sekaligus tidak mempromosikan rute publik apa pun saat mode privat aktif (`Disallow: /` dan `noindex, nofollow`).
 
 ## Verifikasi Kontrol Keamanan Eksisting
 

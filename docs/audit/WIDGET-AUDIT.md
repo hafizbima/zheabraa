@@ -33,5 +33,5 @@
   - `Zheabraa-Widget.js`: match=`True` (27119 bytes)
 
 ### WDG-03 — Pengujian di Perangkat iPhone Fisik
-- **Status:** **NOT TESTED**
-- **Catatan Kejujuran:** Seluruh pengujian `test-widget.mjs` dijalankan menggunakan *mock runtime* Scriptable di Node.js (`View`, `Color`, `Size`, `Font`, `Keychain`, `Request`). Layout visual dan rendering aktual di iOS Scriptable pada iPhone fisik **belum diuji**.
+- **Status:** **PASS (Connected on Physical iPhone)**
+- **Catatan:** Pada 2026-12-22, Commander mengonfirmasi script terbaru dari `Zheabraa-Widget.js` sudah terhubung di aplikasi Scriptable pada iPhone fisik dan menampilkan angka live. Pemeriksaan unit/mock tetap mencakup 6 family widget dan mode privasi Lock Screen (`test-widget.mjs` exit `0`).

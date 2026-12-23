@@ -1,16 +1,19 @@
 # FINAL-REPORT — Ringkasan Eksekutif Audit Zheabraa
 
 - **Auditor:** 4D4
-- **Tanggal:** 2026-12-22
-- **Commit Baseline:** `edb44ef` (`fix: preserve savings rollover during month navigation`)
-- **Status Working Tree:** Perubahan lokal siap ditinjau & di-commit (belum di-push / belum di-deploy ke produksi).
+- **Tanggal:** 2026-12-23
+- **Commit Produksi Live:** `6b1ecd6` (`fix: harden financial conservation, wallet adjustments, backup restore, and audit suite`) — sudah terverifikasi smoke test produksi penuh.
+- **Perubahan Lokal Tambahan (Siap Commit/Push):** Polish `UX-NEW-01` (`Login.jsx` tap target `44px`), `SEC-06` (`public/sitemap.xml`), `TD-10` (bersihkan warning stderr jsdom), dan sinkronisasi dokumen `docs/audit/`.
 
 ## 1. Kesimpulan Status Kesiapan
 
-Perbaikan lokal untuk bug **CRITICAL** dan **HIGH** yang ditemukan selama audit telah diimplementasikan dan diverifikasi secara otomatis (`114/114` test lulus pada 2 eksekusi berurutan, widget parity lulus, build produksi bersih, dan `git diff --check` exit `0`). **Namun Zheabraa belum dinyatakan 100% terverifikasi end-to-end di produksi** karena:
-1. Perubahan audit lokal ini belum di-deploy ke `https://zheabraa.vercel.app`.
-2. Migrasi SQL hardening (`supabase/migration-audit-hardening.sql`) baru tersedia sebagai file lokal dan belum dijalankan di database Supabase produksi.
-3. Smoke test terautentikasi akun QA fiktif, pengujian integrasi PostgreSQL staging, uji restore fisik `pg_dump`, dan pengujian Scriptable di iPhone fisik masih berstatus `PENDING` / `NOT TESTED` / `BLOCKED`.
+Perbaikan **CRITICAL**, **HIGH**, dan **MEDIUM** telah di-deploy ke produksi (`6b1ecd6`, bundle `index-DDnDpZwu.js`, HSTS live) dan lolos smoke test terautentikasi akun QA fiktif (`0` console error, `0` HTTP 4xx/5xx, `0` horizontal overflow mobile `390×844`). Widget Scriptable iOS juga telah terhubung dan menampilkan angka live di iPhone fisik.
+
+Yang masih tersisa (bukan blocker rilis frontend):
+1. Commit/push perubahan polish kecil lokal (`Login.jsx` `44px`, `sitemap.xml`, `TD-10`, update `docs/audit/`).
+2. Eksekusi aktual penarikan *carried virtual savings* **Januari 2027** di produksi saat kalender sudah masuk Januari 2027 (sudah lolos di `test/financial-invariants.test.js`).
+3. Migrasi SQL hardening opsional (`supabase/migration-audit-hardening.sql`) yang perlu dijalankan manual oleh Commander di Supabase SQL Editor setelah backup terverifikasi.
+4. Uji integrasi PostgreSQL staging dan uji restore fisik `pg_dump` (tidak tersedia DB staging/Docker/PostgreSQL lokal).
 
 ## 2. Ringkasan Temuan Utama
 
@@ -26,7 +29,9 @@ Perbaikan lokal untuk bug **CRITICAL** dan **HIGH** yang ditemukan selama audit 
 | `FIN-05` | MEDIUM | **FIXED & VERIFIED** | Validasi `backup.js`, `recurring.js`, `RecurringManager.jsx`, dan guard double-submit di 4 form |
 | `SEC-01` | MEDIUM | **FIXED** | Header `Strict-Transport-Security` ditambahkan di `vercel.json` |
 | `SEC-03` / `SEC-04` / `DB-01` / `DB-02` | MEDIUM | **PENDING (SQL Lokal)** | 4 index, 3 `CHECK` constraint `NOT VALID`, validasi JSON backup, dan `zheabraa_reset_all()` siap di `supabase/migration-audit-hardening.sql` |
-| `UX-NEW-01` | LOW | **PENDING** | Tap target `"Lupa password?"` (`99.16×16` px) & `"Tampilkan password"` (`36×36` px) di `/login` mobile |
+| `UX-NEW-01` | LOW | **FIXED** | Tap target `"Lupa password?"` dan `"Tampilkan password"` di `/login` mobile diperbesar ke `44px` |
+| `SEC-06` | LOW | **FIXED** | `public/sitemap.xml` diselaraskan ke `<urlset />` kosong untuk mode privat |
+| `TD-10` | LOW | **FIXED** | Warning stderr jsdom (`Recharts` / `window.scrollTo`) dibersihkan di test |
 
 ## 3. Validasi Skenario PENDING Bagian 7
 

@@ -13,7 +13,7 @@
 | Production Build + PWA | `npm run build` | `0` | 941 modul, `11.33s`, PWA precache 29 entries (`1742.06 KiB`) |
 | Whitespace / Diff Check | `git diff --check` | `0` | Bersih (hanya peringatan normalisasi LF/CRLF Git Windows) |
 | Widget ZIP SHA256 Check | PowerShell `Get-FileHash` vs `ZipFile` | `0` | 5/5 file identik byte-for-byte |
-| Public Production Smoke Check | Browser read-only (`https://zheabraa.vercel.app`) | — | PASS pada desktop `1280×800`, `/register` redirect, mobile `390×844`, dan `/manifest.webmanifest` |
+| Public & Authenticated QA Smoke Check (`6b1ecd6`) | Browser (`https://zheabraa.vercel.app`) | — | **PASS** (`index-DDnDpZwu.js`, HSTS live, `Kelola Dompet` adjust reversibel `+1000/-1000`, `Pulihkan Backup` JSON rusak tanpa crash, `Tabungan` preview tarik, `Riwayat`, `Statistik`, `Laporan`, mobile `390×844` overflow `0`, 0 console error, 0 HTTP 4xx/5xx) |
 
 ## Cakupan Test Baru yang Ditambahkan
 
@@ -35,13 +35,13 @@
 3. **`Zheabraa-iOS-Widget/test-widget.mjs`** (+2 assertion parity):
    - Parity `savingOverspend` (`total = 98000`) dan `savingRefund` (`total = 113000`) terhadap `src/lib/calc.js`.
 
-## Warning Non-Fatal yang Diamati (Backlog `TD-10`)
+## Status Non-Fatal Warning (`TD-10`)
 
-- `stderr` menampilkan warning `jsdom` dari Recharts (`width(0) and height(0) of chart should be greater than 0`) dan `window.scrollTo` pada `test/app.test.jsx` / `test/private-mode.test.jsx`. Tidak menggagalkan test maupun build produksi.
+- Warning stderr `jsdom` (`Recharts width(0) height(0)` di `test/app.test.jsx` dan `window.scrollTo` di `test/private-mode.test.jsx`) telah dibersihkan pada iterasi polish 2026-12-23.
 
 ## Ruang Lingkup Belum Diuji (`NOT TESTED` / `BLOCKED`)
 
 - Uji integrasi PostgreSQL staging (`supabase/test-financial-integrity.sql`, `supabase/test-virtual-savings.sql`) — `BLOCKED` (hanya ada 1 database produksi Free Plan; tanpa PostgreSQL/Docker lokal).
 - Uji restore fisik backup `pg_dump` ke database kosong — `NOT TESTED`.
-- Uji visual & eksekusi Scriptable pada perangkat iPhone fisik — `NOT TESTED`.
-- Smoke test halaman terautentikasi & penarikan Januari 2027 langsung pada akun QA produksi — `PENDING / BLOCKED` (memerlukan kredensial QA fiktif, izin deploy, dan pembatasan bulan kalender berjalan).
+- Eksekusi aktual penarikan *carried virtual savings* Januari 2027 langsung pada akun QA produksi — `PENDING` (menunggu kalender masuk Januari 2027).
+- *(Widget iPhone fisik telah terhubung dan menampilkan angka live per konfirmasi Commander 2026-12-22.)*

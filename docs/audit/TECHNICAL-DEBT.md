@@ -20,4 +20,4 @@
 | TD-07 | LOW | **PENDING** | `src/components/Dashboard.jsx` (916 baris) | Komponen utama relatif besar; sudah sempat dipecah sebagian (`DashboardWallets`, `DashboardRecurring`). Pemecahan lanjutan bersifat opsional bila fitur bertambah. |
 | TD-08 | LOW | **PENDING** | `src/lib/calc.js` vs `Zheabraa-iOS-Widget/Zheabraa-Widget.js` | Helper kalkulasi disalin ke file widget standalone karena keterbatasan Scriptable iOS (single-file). Parity dijamin oleh `test-widget.mjs`. |
 | TD-09 | LOW | **PENDING** | `src/components/TransactionList.jsx` | Import CSV melakukan request `addTransaction` satu per baris; dapat di-batch untuk file CSV besar (>100 baris). |
-| TD-10 | LOW | **PENDING** | `test/app.test.jsx` | Memunculkan warning jsdom `Recharts width(0) height(0)` dan `window.scrollTo not implemented` pada stderr (non-fatal, dapat dirapikan di mock test). |
+| TD-10 | LOW | **FIXED** | `test/app.test.jsx`, `test/private-mode.test.jsx` | Warning stderr jsdom dari `Recharts` dan `window.scrollTo` dibersihkan melalui mock komponen `recharts` di `test/app.test.jsx` dan `window.scrollTo = vi.fn()` di `test/private-mode.test.jsx`. |

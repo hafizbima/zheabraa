@@ -251,7 +251,7 @@ export default function Login() {
                   <div className="relative">
                     <input
                       id="field-password"
-                      className={inputClass + ' pr-11'}
+                      className={inputClass + ' pr-12'}
                       type={showPw ? 'text' : 'password'}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
@@ -264,7 +264,7 @@ export default function Login() {
                       type="button"
                       onClick={() => setShowPw((v) => !v)}
                       aria-label={showPw ? 'Sembunyikan password' : 'Tampilkan password'}
-                      className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl text-slate-500 transition hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:text-slate-400 dark:hover:text-white"
+                      className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xl text-slate-500 transition hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:text-slate-400 dark:hover:text-white"
                     >
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         {showPw ? (
@@ -365,11 +365,11 @@ export default function Login() {
                     </button>
                   </p>}
                   {mode === 'login' && (
-                    <p className="mt-2 text-center text-xs text-slate-600 dark:text-slate-400">
+                    <p className="mt-1 text-center text-xs text-slate-600 dark:text-slate-400">
                       <button
                         type="button"
                         onClick={() => switchMode('/forgot-password')}
-                        className="font-semibold text-slate-600 underline underline-offset-2 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                        className="inline-flex min-h-[44px] items-center justify-center px-3 font-semibold text-slate-600 underline underline-offset-2 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                       >
                         Lupa password?
                       </button>

@@ -12,6 +12,18 @@ vi.mock('../src/store/backend.js', async () => {
   return { default: local.default }
 })
 vi.mock('../src/lib/config.js', () => ({ privateMode: false, localMode: true, configurationError: false }))
+vi.mock('recharts', () => ({
+  ResponsiveContainer: ({ children }) => <div>{children}</div>,
+  PieChart: () => null,
+  Pie: () => null,
+  Cell: () => null,
+  Tooltip: () => null,
+  LineChart: () => null,
+  Line: () => null,
+  XAxis: () => null,
+  YAxis: () => null,
+  CartesianGrid: () => null,
+}))
 
 const { default: App } = await import('../src/App.jsx')
 
