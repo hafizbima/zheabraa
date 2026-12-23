@@ -94,10 +94,6 @@ function throwIfError(r) {
   return r.data
 }
 
-function isMissingTable(err) {
-  return !!err && (err.code === 'PGRST205' || /Could not find the table/i.test(err.message || ''))
-}
-
 function mapTemplate(r) {
   return {
     id: r.id,
@@ -452,24 +448,7 @@ export async function reallocateBudget(uid, mId, fromId, toId, amount) {
 
 export async function resetAll(uid) {
   needClient()
-  const t1 = await supabase.from('transactions').delete().eq('user_id', uid)
-  if (t1.error && !isMissingTable(t1.error)) throw t1.error
-
-  const t2 = await supabase.from('categories').delete().eq('user_id', uid)
-  if (t2.error && !isMissingTable(t2.error)) throw t2.error
-
-  const t3 = await supabase.from('recurring_templates').delete().eq('user_id', uid)
-  if (t3.error && !isMissingTable(t3.error)) throw t3.error
-
-  const t4 = await supabase.from('budget_templates').delete().eq('user_id', uid)
-  if (t4.error && !isMissingTable(t4.error)) throw t4.error
-
-  const t5 = await supabase.from('months').delete().eq('user_id', uid)
-  if (t5.error && !isMissingTable(t5.error)) throw t5.error
-
-  const t6 = await supabase.from('wallets').delete().eq('user_id', uid)
-  if (t6.error && !isMissingTable(t6.error)) throw t6.error
-
+  throwIfError(await supabase.rpc('zheabraa_reset_all'))
   await ensureSeeded(uid)
 }
 

@@ -82,6 +82,10 @@ alter policy templates_insert on public.recurring_templates
       select 1 from public.wallets w
       where w.id = recurring_templates.wallet_id and w.user_id = (select auth.uid()) and w.deleted = false
     ))
+    and (to_wallet_id is null or exists (
+      select 1 from public.wallets w
+      where w.id = recurring_templates.to_wallet_id and w.user_id = (select auth.uid()) and w.deleted = false
+    ))
   );
 alter policy templates_update on public.recurring_templates
   using ((select auth.uid()) = user_id)
@@ -94,6 +98,10 @@ alter policy templates_update on public.recurring_templates
     and (wallet_id is null or exists (
       select 1 from public.wallets w
       where w.id = recurring_templates.wallet_id and w.user_id = (select auth.uid()) and w.deleted = false
+    ))
+    and (to_wallet_id is null or exists (
+      select 1 from public.wallets w
+      where w.id = recurring_templates.to_wallet_id and w.user_id = (select auth.uid()) and w.deleted = false
     ))
   );
 alter policy templates_delete on public.recurring_templates
